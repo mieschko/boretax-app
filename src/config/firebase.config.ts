@@ -1,4 +1,4 @@
-const firebaseConfig = {
+export const firebaseConfig = {
   apiKey: 'AIzaSyDx5Q7NNkTJ-lnaSb58Q0rb1tE7XygRR08',
   authDomain: 'boretax-app.firebaseapp.com',
   projectId: 'boretax-app',
