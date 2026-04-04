@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { LoginService } from '../../services/login.service';
 import { LoginForm } from '../../forms/login.form';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   template: `
     <div class="login-container">
       <h2>Logowanie</h2>
@@ -51,6 +51,10 @@ import { LoginForm } from '../../forms/login.form';
             {{ errorMessage }}
           </div>
         }
+
+        <div class="signup-link">
+          Nie masz konta? <a routerLink="/signup">Zarejestruj się</a>
+        </div>
       </form>
     </div>
   `,
@@ -95,6 +99,11 @@ import { LoginForm } from '../../forms/login.form';
     }
     button:disabled {
       background-color: #ccc;
+    }
+    .signup-link {
+      margin-top: 15px;
+      text-align: center;
+      font-size: 14px;
     }
   `],
   changeDetection: ChangeDetectionStrategy.OnPush,
