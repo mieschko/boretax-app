@@ -1,6 +1,13 @@
 import { inject, Injectable } from '@angular/core';
-import { Auth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, updateProfile, user } from '@angular/fire/auth';
-import { catchError, EMPTY, from, Observable, of, switchMap } from 'rxjs';
+import {
+  Auth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  updateProfile,
+  user,
+} from '@angular/fire/auth';
+import { catchError, from, Observable, of, switchMap } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -22,7 +29,7 @@ export class LoginService {
       switchMap((userCredential) => {
         if (!userCredential) return of(undefined);
         return from(updateProfile(userCredential.user, { displayName: name }));
-      })
+      }),
     );
   }
 

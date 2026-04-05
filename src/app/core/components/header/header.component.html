@@ -1,0 +1,17 @@
+@if (user$ | async; as user) {
+  <header class="app-header">
+    <div class="user-info">
+      <span>Witaj, {{ user.displayName || user.email }}</span>
+    </div>
+
+    <div class="menu-container">
+      <div class="dropdown">
+        <button class="dropbtn">Menu &#9662;</button>
+        <div class="dropdown-content">
+          <a routerLink="/signup">Add User</a>
+          <button (click)="logout()">Wyloguj</button>
+        </div>
+      </div>
+    </div>
+  </header>
+}

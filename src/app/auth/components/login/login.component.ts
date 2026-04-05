@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { LoginService } from '../../services/login.service';
@@ -18,22 +18,28 @@ export class LoginComponent {
 
   form = new LoginForm();
   loading = false;
-  errorMessage = '';
+  errorMessage = signal('');
 
   onSubmit() {
     if (this.form.valid) {
       this.loading = true;
-      this.errorMessage = '';
+      this.errorMessage.set('');
       const { email, password } = this.form.value;
 
       this.loginService.login(email, password).subscribe({
-        next: () => {
+        next: (next) => {
+          console.log('next: ', next);
           this.loading = false;
           this.router.navigate(['/']).catch(console.error);
         },
         error: (err) => {
+          console.error('Login error:', err.code, err.code === 'auth/invalid-credential');
           this.loading = false;
-          this.errorMessage = 'Błąd logowania: ' + (err.message || 'Nieznany błąd');
+          if (err.code === 'auth/invalid-credential') {
+            this.errorMessage.set('Niepoprawny email lub hasło');
+          } else {
+            this.errorMessage.set('Nieznany błąd logowania');
+          }
         }
       });
     }

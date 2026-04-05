@@ -35,9 +35,9 @@
       {{ loading ? 'Logowanie...' : 'Zaloguj się' }}
     </button>
 
-    @if (errorMessage) {
+    @if (errorMessage()) {
       <div class="error-general">
-        {{ errorMessage }}
+        {{ errorMessage() }}
       </div>
     }
 

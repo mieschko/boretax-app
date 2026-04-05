@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { LoginService } from '../../services/login.service';
@@ -18,12 +18,12 @@ export class SignupComponent {
 
   form = new SignUpForm();
   loading = false;
-  errorMessage = '';
+  errorMessage = signal('');
 
   onSubmit() {
     if (this.form.valid) {
       this.loading = true;
-      this.errorMessage = '';
+      this.errorMessage.set('');
       const { email, password, name } = this.form.value;
 
       this.loginService.signUp(email, password, name).subscribe({
@@ -33,7 +33,7 @@ export class SignupComponent {
         },
         error: (err) => {
           this.loading = false;
-          this.errorMessage = 'Błąd rejestracji: ' + (err.message || 'Nieznany błąd');
+          this.errorMessage.set('Błąd rejestracji: ' + (err.message || 'Nieznany błąd'));
         }
       });
     }
