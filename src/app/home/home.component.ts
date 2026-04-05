@@ -2,22 +2,19 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AsyncPipe } from '@angular/common';
 import { LoginService } from '../auth/services/login.service';
+import { RecordListComponent } from '../features/records/components/record-list/record-list.component';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [RouterLink, AsyncPipe],
+  imports: [RouterLink, AsyncPipe, RecordListComponent],
   template: `
     <div class="home-container">
-      <h1>Witaj w Boretax App</h1>
-      
       @if (user$ | async; as user) {
-        <div class="user-info">
-          <p>Zalogowano jako: <strong>{{ user.displayName || user.email }}</strong></p>
-          <button (click)="logout()">Wyloguj się</button>
-        </div>
+        <app-record-list />
       } @else {
         <div class="guest-info">
+          <h1>Witaj w Boretax App</h1>
           <p>Nie jesteś zalogowany.</p>
           <a routerLink="/login" class="btn">Zaloguj się</a>
         </div>
@@ -26,16 +23,18 @@ import { LoginService } from '../auth/services/login.service';
   `,
   styles: [`
     .home-container {
-      max-width: 600px;
+      max-width: 1200px;
       margin: 50px auto;
       text-align: center;
       padding: 20px;
+    }
+    .guest-info {
+      margin-top: 20px;
+      margin-bottom: 2rem;
       border: 1px solid #eee;
       border-radius: 12px;
       box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-    }
-    .user-info, .guest-info {
-      margin-top: 20px;
+      padding: 40px;
     }
     .btn {
       display: inline-block;
@@ -45,14 +44,6 @@ import { LoginService } from '../auth/services/login.service';
       text-decoration: none;
       border-radius: 4px;
       margin-top: 10px;
-    }
-    button {
-      padding: 10px 20px;
-      background-color: #dc3545;
-      color: white;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
     }
   `],
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,10 +1,14 @@
 @if (user$ | async; as user) {
   <header class="app-header">
-    <div class="user-info">
-      <span>Witaj, {{ user.displayName || user.email }}</span>
+    <div class="header-left">
+      <span class="user-name">{{ user.displayName || user.email }}</span>
     </div>
 
-    <div class="menu-container">
+    <div class="header-center">
+      <span class="logo">Boretax app</span>
+    </div>
+
+    <div class="header-right">
       <div class="dropdown">
         <button class="dropbtn">Menu &#9662;</button>
         <div class="dropdown-content">

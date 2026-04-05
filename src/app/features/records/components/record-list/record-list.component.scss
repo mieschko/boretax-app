@@ -1,0 +1,190 @@
+.table-container {
+  padding: 2rem;
+  overflow-x: auto;
+
+  h2 {
+    margin-bottom: 1.5rem;
+    color: #333;
+  }
+}
+
+.records-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  overflow: hidden;
+
+  th, td {
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+  }
+
+  .date-cell {
+    min-width: 60pxpx;
+
+    .date-container {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+
+      .time {
+        font-size: 10px;
+        color: #666;
+      }
+
+      .date {
+        font-size: 12px;
+        font-weight: 500;
+        color: #333;
+      }
+    }
+  }
+
+  th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+    color: #495057;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+  }
+
+  tr:hover {
+    background-color: #fcfcfc;
+  }
+
+  .what-done-cell {
+    max-width: 220px;
+    vertical-align: top;
+    
+    .truncate-text {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: normal;
+      word-break: break-word;
+      cursor: pointer;
+    }
+  }
+
+  .documents-tags-cell {
+    max-width: 220px;
+    vertical-align: top;
+  }
+
+  .actions-header, .actions-cell {
+    width: 1%;
+    white-space: nowrap;
+    text-align: center;
+  }
+}
+
+.documents-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  max-width: 100%;
+
+  .doc-tag {
+    background-color: #e9ecef;
+    color: #495057;
+    padding: 0.25rem 0.6rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    border: 1px solid #dee2e6;
+    white-space: nowrap;
+    cursor: default;
+    transition: all 0.2s;
+
+    &:hover {
+      background-color: #dee2e6;
+      border-color: #ced4da;
+    }
+  }
+}
+
+.payment-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+
+  .payment-amount {
+    font-weight: 600;
+    color: #2c3e50;
+  }
+
+  .payment-method {
+    width: fit-content;
+    background: #e3f2fd;
+    color: #1976d2;
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+  }
+}
+
+.empty-state {
+  text-align: center;
+  padding: 2rem;
+  color: #888;
+}
+
+// Dropdown styles
+.dropdown {
+  position: relative;
+  display: inline-block;
+
+  .dropdown-btn {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 0 0.5rem;
+    color: #666;
+    border-radius: 4px;
+
+    &:hover {
+      background: #f0f0f0;
+    }
+  }
+
+  .dropdown-content {
+    display: none;
+    position: absolute;
+    right: 0;
+    background-color: #fff;
+    min-width: 120px;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+    z-index: 10;
+    border-radius: 4px;
+    overflow: hidden;
+
+    button {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: none;
+      background: none;
+      text-align: left;
+      cursor: pointer;
+      font-size: 0.9rem;
+
+      &:hover {
+        background-color: #f8f9fa;
+      }
+
+      &.delete-btn {
+        color: #dc3545;
+        &:hover { background-color: #fff5f5; }
+      }
+    }
+  }
+
+  &:hover .dropdown-content {
+    display: block;
+  }
+}
