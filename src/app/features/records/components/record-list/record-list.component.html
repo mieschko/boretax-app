@@ -1,5 +1,8 @@
 <div class="table-container">
-  <h2>Lista Rekordów</h2>
+  <div class="header-actions">
+    <h2>Lista Rekordów</h2>
+    <button class="export-btn" (click)="exportToExcel()">Eksportuj do Excel</button>
+  </div>
   <table class="records-table">
     <thead>
       <tr>
@@ -35,7 +38,7 @@
           </td>
           <td>
             <div class="payment-info">
-              <span class="payment-amount">{{ record.payment.amount }} PLN</span>
+              <span class="payment-amount">{{ record.payment.amount | currency: 'PLN' : 'symbol' : '1.2-2' }}</span>
               <span class="payment-method tag">{{ record.payment.method }}</span>
             </div>
           </td>
