@@ -1,7 +1,10 @@
 <div class="table-container">
   <div class="header-actions">
     <h2>Lista Rekordów</h2>
-    <button class="export-btn" (click)="exportToExcel()">Eksportuj do Excel</button>
+    <div class="buttons">
+      <button class="add-btn" (click)="onAdd()">Dodaj rekord</button>
+      <button class="export-btn" (click)="exportToExcel()">Eksportuj do Excel</button>
+    </div>
   </div>
   <table class="records-table">
     <thead>
@@ -60,3 +63,10 @@
     </tbody>
   </table>
 </div>
+
+@if (isFormOpen()) {
+  <app-record-form 
+    [record]="selectedRecord()" 
+    (save)="onSave($event)" 
+    (cancel)="closeForm()" />
+}

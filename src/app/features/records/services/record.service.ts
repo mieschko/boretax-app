@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
-import { Firestore, collection, collectionData } from '@angular/fire/firestore';
-import { Observable, of, delay } from 'rxjs';
+import { Firestore, collection, collectionData, doc, setDoc, updateDoc, deleteDoc, addDoc } from '@angular/fire/firestore';
+import { BehaviorSubject, Observable, of, delay, map, tap } from 'rxjs';
 import { Record } from '../interfaces/record.interface';
 
 @Injectable({
@@ -10,11 +10,62 @@ export class RecordService {
   private firestore = inject(Firestore);
   private collectionName = 'records';
 
+  // State management for mock behavior
+  private mockRecords$ = new BehaviorSubject<Record[]>([]);
+
+  constructor() {
+    this.mockRecords$.next(this.generateMockRecords());
+  }
+
   getRecords(): Observable<Record[]> {
     // Symulacja połączenia z API Firebase (Firestore)
     // W rzeczywistości użylibyśmy: return collectionData(collection(this.firestore, this.collectionName)) as Observable<Record[]>;
     
-    return of(this.generateMockRecords()).pipe(delay(500));
+    return this.mockRecords$.asObservable().pipe(delay(500));
+  }
+
+  getRecordById(id: string): Observable<Record | undefined> {
+    return this.mockRecords$.pipe(
+      map(records => records.find(r => r.id === id)),
+      delay(300)
+    );
+  }
+
+  addRecord(record: Omit<Record, 'id'>): Observable<string> {
+    // W rzeczywistości: return from(addDoc(collection(this.firestore, this.collectionName), record)).pipe(map(ref => ref.id));
+    
+    const newRecord: Record = {
+      ...record,
+      id: `rec-${Date.now()}`
+    };
+    
+    const currentRecords = this.mockRecords$.value;
+    this.mockRecords$.next([newRecord, ...currentRecords]);
+    
+    return of(newRecord.id).pipe(delay(500));
+  }
+
+  updateRecord(record: Record): Observable<void> {
+    // W rzeczywistości: return from(setDoc(doc(this.firestore, this.collectionName, record.id), record));
+    
+    const currentRecords = this.mockRecords$.value;
+    const index = currentRecords.findIndex(r => r.id === record.id);
+    if (index !== -1) {
+      const updatedRecords = [...currentRecords];
+      updatedRecords[index] = record;
+      this.mockRecords$.next(updatedRecords);
+    }
+    
+    return of(undefined).pipe(delay(500));
+  }
+
+  deleteRecord(id: string): Observable<void> {
+    // W rzeczywistości: return from(deleteDoc(doc(this.firestore, this.collectionName, id)));
+    
+    const currentRecords = this.mockRecords$.value;
+    this.mockRecords$.next(currentRecords.filter(r => r.id !== id));
+    
+    return of(undefined).pipe(delay(500));
   }
 
   private generateMockRecords(): Record[] {

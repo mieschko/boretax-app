@@ -1,0 +1,78 @@
+<div class="form-overlay" (click)="onCancel()">
+  <div class="form-container" (click)="$event.stopPropagation()">
+    <h2>{{ isEditMode ? 'Edytuj rekord' : 'Dodaj nowy rekord' }}</h2>
+    
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="form-row">
+        <div class="form-field">
+          <label for="firstName">Imię</label>
+          <input id="firstName" type="text" formControlName="firstName" placeholder="Imię" />
+          @if (form.firstNameControl.touched && form.firstNameControl.invalid) {
+            <span class="error">Imię jest wymagane.</span>
+          }
+        </div>
+        
+        <div class="form-field">
+          <label for="lastName">Nazwisko</label>
+          <input id="lastName" type="text" formControlName="lastName" placeholder="Nazwisko" />
+          @if (form.lastNameControl.touched && form.lastNameControl.invalid) {
+            <span class="error">Nazwisko jest wymagane.</span>
+          }
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label>Dokumenty</label>
+        <div class="docs-selection">
+          @for (doc of availableDocuments; track doc) {
+            <button 
+              type="button" 
+              class="doc-tag-btn" 
+              [class.selected]="form.documentsControl.value.includes(doc)"
+              (click)="toggleDocument(doc)">
+              {{ doc }}
+            </button>
+          }
+        </div>
+        @if (form.documentsControl.touched && form.documentsControl.invalid) {
+          <span class="error">Wybierz przynajmniej jeden dokument.</span>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="whatDone">Co zrobiono</label>
+        <textarea id="whatDone" formControlName="whatDone" placeholder="Opis prac (max 200 znaków)" maxlength="200"></textarea>
+        <div class="char-count">{{ form.whatDoneControl.value.length }}/200</div>
+        @if (form.whatDoneControl.touched && form.whatDoneControl.invalid) {
+          <span class="error">Opis prac jest wymagany.</span>
+        }
+      </div>
+
+      <div class="form-row" formGroupName="payment">
+        <div class="form-field">
+          <label for="paymentAmount">Kwota (zł)</label>
+          <input id="paymentAmount" type="number" formControlName="amount" step="0.01" />
+          @if (form.paymentAmountControl.touched && form.paymentAmountControl.invalid) {
+            <span class="error">Podaj poprawną kwotę.</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="paymentMethod">Metoda płatności</label>
+          <select id="paymentMethod" formControlName="method">
+            @for (method of paymentMethods; track method) {
+              <option [value]="method">{{ method }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" (click)="onCancel()">Anuluj</button>
+        <button type="submit" class="btn-submit" [disabled]="form.invalid">
+          {{ isEditMode ? 'Zapisz zmiany' : 'Dodaj rekord' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

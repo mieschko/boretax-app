@@ -1,13 +1,15 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RecordService } from '../../services/record.service';
 import { ExcelService } from '../../../../core/services/excel.service';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { Record } from '../../interfaces/record.interface';
+import { RecordFormComponent } from '../record-form/record-form.component';
 
 @Component({
   selector: 'app-record-list',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RecordFormComponent],
   templateUrl: './record-list.component.html',
   styleUrl: './record-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -17,16 +19,47 @@ export class RecordListComponent {
   private excelService = inject(ExcelService);
   
   records = toSignal(this.recordService.getRecords(), { initialValue: [] });
+  
+  isFormOpen = signal(false);
+  selectedRecord = signal<Record | null>(null);
 
   exportToExcel() {
     this.excelService.exportRecordsToExcel(this.records(), 'lista-rekordow.xlsx');
   }
 
+  onAdd() {
+    this.selectedRecord.set(null);
+    this.isFormOpen.set(true);
+  }
+
   onEdit(recordId: string) {
-    console.log('Edit record:', recordId);
+    const record = this.records().find(r => r.id === recordId);
+    if (record) {
+      this.selectedRecord.set(record);
+      this.isFormOpen.set(true);
+    }
   }
 
   onDelete(recordId: string) {
-    console.log('Delete record:', recordId);
+    if (confirm('Czy na pewno chcesz usunąć ten rekord?')) {
+      this.recordService.deleteRecord(recordId).subscribe();
+    }
+  }
+
+  onSave(recordData: Record | Omit<Record, 'id'>) {
+    if ('id' in recordData && recordData.id) {
+      this.recordService.updateRecord(recordData as Record).subscribe(() => {
+        this.closeForm();
+      });
+    } else {
+      this.recordService.addRecord(recordData).subscribe(() => {
+        this.closeForm();
+      });
+    }
+  }
+
+  closeForm() {
+    this.isFormOpen.set(false);
+    this.selectedRecord.set(null);
   }
 }
