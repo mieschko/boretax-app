@@ -1,0 +1,67 @@
+<div class="signup-container">
+  <h2>Dodaj użytkownika</h2>
+  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="form-row">
+      <div class="form-field">
+        <label for="name">Imię</label>
+        <input id="name" type="text" formControlName="name" placeholder="Imię" />
+        @if (form.nameControl.touched && form.nameControl.invalid) {
+          <div class="error">
+            @if (form.nameControl.errors?.['required']) { <span>Wymagane</span> }
+          </div>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="lastName">Nazwisko</label>
+        <input id="lastName" type="text" formControlName="lastName" placeholder="Nazwisko" />
+        @if (form.lastNameControl.touched && form.lastNameControl.invalid) {
+          <div class="error">
+            @if (form.lastNameControl.errors?.['required']) { <span>Wymagane</span> }
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label for="email">Email</label>
+      <input id="email" type="email" formControlName="email" placeholder="Email" />
+      @if (form.emailControl.touched && form.emailControl.invalid) {
+        <div class="error">
+          @if (form.emailControl.errors?.['required']) { <span>Wymagane</span> }
+          @if (form.emailControl.errors?.['email']) { <span>Błędny format</span> }
+        </div>
+      }
+    </div>
+
+    <div class="form-field">
+      <label for="password">Hasło</label>
+      <input id="password" type="password" formControlName="password" placeholder="Hasło" />
+      @if (form.passwordControl.touched && form.passwordControl.invalid) {
+        <div class="error">
+          @if (form.passwordControl.errors?.['required']) { <span>Wymagane</span> }
+          @if (form.passwordControl.errors?.['minlength']) { <span>Min. 6 znaków</span> }
+        </div>
+      }
+    </div>
+
+    <div class="form-field">
+      <label for="role">Rola</label>
+      <select id="role" formControlName="role">
+        <option value="admin">Admin</option>
+        <option value="employee">Pracownik</option>
+        <option value="readonly">Do odczytu</option>
+      </select>
+    </div>
+
+    <button type="submit" [disabled]="form.invalid || loading">
+      {{ loading ? 'Dodawanie...' : 'Dodaj użytkownika' }}
+    </button>
+
+    @if (errorMessage()) {
+      <div class="error-general">
+        {{ errorMessage() }}
+      </div>
+    }
+  </form>
+</div>

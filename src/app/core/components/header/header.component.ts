@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { LoginService } from '../../../auth/services/login.service';
+import { map } from 'rxjs';
 
 @Component({
   selector: 'app-header',
@@ -16,6 +17,7 @@ export class HeaderComponent {
   private router = inject(Router);
 
   user$ = this.loginService.user$;
+  isAdmin$ = this.loginService.getCurrentUserRole().pipe(map(role => role === 'admin'));
 
   logout() {
     this.loginService.logout().subscribe(() => {

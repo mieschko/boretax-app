@@ -12,7 +12,9 @@
       <div class="dropdown">
         <button class="dropbtn">Menu &#9662;</button>
         <div class="dropdown-content">
-          <a routerLink="/signup">Add User</a>
+          @if (isAdmin$ | async) {
+            <a routerLink="/add-user">Add User</a>
+          }
           <button (click)="logout()">Wyloguj</button>
         </div>
       </div>

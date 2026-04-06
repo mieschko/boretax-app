@@ -2,33 +2,108 @@ import { inject, Injectable } from '@angular/core';
 import {
   Auth,
   createUserWithEmailAndPassword,
+  getAuth,
   signInWithEmailAndPassword,
   signOut,
-  updateProfile,
   user,
 } from '@angular/fire/auth';
-import { catchError, from, Observable, of, switchMap } from 'rxjs';
+import { doc, docData, Firestore, setDoc } from '@angular/fire/firestore';
+import { catchError, finalize, from, map, Observable, of, switchMap, tap, throwError } from 'rxjs';
+import { deleteApp, initializeApp } from '@angular/fire/app';
+import { firebaseConfig } from '../../../config/firebase.config';
+import { AppUser, UserRole } from '../../model/auth.model';
+
+
+
+const addUserInstance = initializeApp(firebaseConfig, 'AddUserInstance');
 
 @Injectable({
   providedIn: 'root',
 })
 export class LoginService {
   private auth = inject(Auth);
-  user$ = user(this.auth);
+  private firestore = inject(Firestore);
+  user$ = user(this.auth).pipe(
+    tap((firebaseUser) => {
+      console.log('user', firebaseUser?.uid);
+    }),
+    switchMap((firebaseUser) => {
+      if (!firebaseUser) return of(null);
+
+      const userRef = doc(this.firestore, `users/${firebaseUser.uid}`);
+      return docData(userRef) as Observable<AppUser | null>;
+    }),
+  );
+
+  // W rzeczywistości dane ról trzymamy w Firestore w kolekcji 'users'
+  // Mock ról dla bieżącej sesji (dla celów demonstracyjnych)
+  private userRoles: Record<string, UserRole> = {
+    'henek.dwutlenek@mail.com': 'admin',
+  };
+
+  getCurrentUserRole(): Observable<UserRole> {
+    return this.user$.pipe(
+      switchMap((user) => {
+        if (!user) return of('readonly' as UserRole);
+        return of(user.role || 'readonly');
+      }),
+    );
+  }
 
   login(email: string, password: string): Observable<any> {
     return from(signInWithEmailAndPassword(this.auth, email, password));
   }
 
-  signUp(email: string, password: string, name: string): Observable<void> {
-    return from(createUserWithEmailAndPassword(this.auth, email, password)).pipe(
-      catchError((error) => {
-        console.log('createUser Error: ', error);
-        return of(null);
+  addUser(
+    email: string,
+    password: string,
+    firstName: string,
+    lastName: string,
+    role: UserRole,
+  ): Observable<void> {
+    const appName = `AddUserInstance-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const addUserInstance = initializeApp(firebaseConfig, appName);
+    const secondaryAuth = getAuth(addUserInstance);
+
+    return from(createUserWithEmailAndPassword(secondaryAuth, email, password)).pipe(
+      catchError((err) => {
+        console.error('Error creating user with Firebase Auth', err.message);
+        return throwError(() => err);
       }),
       switchMap((userCredential) => {
-        if (!userCredential) return of(undefined);
-        return from(updateProfile(userCredential.user, { displayName: name }));
+        const uid = userCredential.user.uid;
+
+        const userData: AppUser = {
+          uid,
+          email,
+          firstName,
+          lastName,
+          displayName: `${firstName} ${lastName}`,
+          role,
+          createdAt: new Date().toISOString(),
+          createdBy: 'developer',
+        };
+
+        return from(setDoc(doc(this.firestore, 'users', uid), userData)).pipe(
+          tap(() => console.log('user added to Firestore')),
+          map(() => userCredential),
+        );
+      }),
+      switchMap((userCredential) =>
+        from(secondaryAuth.signOut()).pipe(
+          tap(() => console.log('secondary auth signed out')),
+          map(() => userCredential),
+        ),
+      ),
+      map(() => undefined),
+      catchError((err) => {
+        console.error('Error adding user', err);
+        return throwError(() => err);
+      }),
+      finalize(() => {
+        deleteApp(addUserInstance).catch((err) => {
+          console.error('Error deleting secondary Firebase app', err);
+        });
       }),
     );
   }
