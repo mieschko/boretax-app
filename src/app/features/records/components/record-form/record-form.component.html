@@ -39,9 +39,9 @@
         <div class="char-count">{{ form.whatDoneControl.value.length }}/200</div>
       </div>
 
-      <div class="form-row" formGroupName="payment">
+      <div class="form-row payment-row" formGroupName="payment">
         <div class="form-field-group">
-          <label for="paymentAmount">Kwota</label>
+          <label for="paymentAmount">Kwota i Waluta</label>
           <div class="amount-currency-group">
             <input id="paymentAmount" type="number" formControlName="amount" step="0.01" />
             <p-select formControlName="currency" [options]="currencies" placeholder="Wybierz walutę"></p-select>

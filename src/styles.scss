@@ -5,3 +5,13 @@ html, body {
   margin: 0;
   padding: 0;
 }
+
+/* PrimeNG Select centering value */
+.p-select {
+  .p-select-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+}
