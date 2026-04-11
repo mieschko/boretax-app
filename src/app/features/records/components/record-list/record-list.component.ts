@@ -6,9 +6,13 @@ import { ExcelService } from '../../../../core/services/excel.service';
 import { LoginService } from '../../../../auth/services/login.service';
 import { toSignal, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Record, RecordFilter, DateRangePreset } from '../../interfaces/record.interface';
+import { DocumentType } from '../../enums/document-type.enum';
+import { PaymentMethod } from '../../enums/payment-method.enum';
+import { Currency } from '../../enums/currency.enum';
 import { RecordFormComponent } from '../record-form/record-form.component';
-import { map, tap, debounceTime, startWith } from 'rxjs';
+import { map, tap, debounceTime, startWith, BehaviorSubject, switchMap } from 'rxjs';
 import { DatePickerModule } from 'primeng/datepicker';
+import { QueryDocumentSnapshot } from '@angular/fire/firestore';
 
 @Component({
   selector: 'app-record-list',
@@ -24,9 +28,15 @@ export class RecordListComponent implements OnInit {
   private loginService = inject(LoginService);
   private destroyRef = inject(DestroyRef);
   
-  records = toSignal(this.recordService.getRecords().pipe(
-    tap(records => console.log('Fetched records:', records)),
-  ), { initialValue: [] });
+  private pageSize = 20;
+  private lastVisibleDoc: QueryDocumentSnapshot | null = null;
+  
+  records = signal<Record[]>([]);
+  hasMore = signal(true);
+  loading = signal(false);
+
+  // Still keep a version for export that fetches all or just current filtered
+  // For now let's focus on the paginated view
 
   filterForm = new FormGroup({
     fullName: new FormControl('', { nonNullable: true }),
@@ -42,6 +52,8 @@ export class RecordListComponent implements OnInit {
   });
 
   ngOnInit() {
+    this.loadInitialRecords();
+
     this.filterForm.valueChanges.pipe(
       startWith(this.filterForm.value),
       debounceTime(200),
@@ -65,6 +77,41 @@ export class RecordListComponent implements OnInit {
         startDate,
         endDate
       });
+    });
+  }
+
+  loadInitialRecords() {
+    this.loading.set(true);
+    this.lastVisibleDoc = null;
+    this.recordService.getPaginatedRecords(this.pageSize, null).subscribe({
+      next: (result) => {
+        this.records.set(result.records);
+        this.lastVisibleDoc = result.lastVisible;
+        this.hasMore.set(result.records.length === this.pageSize);
+        this.loading.set(false);
+      },
+      error: (err) => {
+        console.error('Error loading records:', err);
+        this.loading.set(false);
+      }
+    });
+  }
+
+  loadMore() {
+    if (this.loading() || !this.hasMore()) return;
+
+    this.loading.set(true);
+    this.recordService.getPaginatedRecords(this.pageSize, this.lastVisibleDoc).subscribe({
+      next: (result) => {
+        this.records.update(current => [...current, ...result.records]);
+        this.lastVisibleDoc = result.lastVisible;
+        this.hasMore.set(result.records.length === this.pageSize);
+        this.loading.set(false);
+      },
+      error: (err) => {
+        console.error('Error loading more records:', err);
+        this.loading.set(false);
+      }
     });
   }
 
@@ -136,23 +183,79 @@ export class RecordListComponent implements OnInit {
     }
   }
 
+  add100Records() {
+    const firstNames = ['Jan', 'Adam', 'Piotr', 'Marek', 'Robert', 'Kamil', 'Tomasz', 'Grzegorz', 'Paweł', 'Michał'];
+    const lastNames = ['Kowalski', 'Nowak', 'Zieliński', 'Woźniak', 'Dąbrowski', 'Kozłowski', 'Mazur', 'Kwiatkowski', 'Lewandowski', 'Wójcik'];
+    const companies = ['Boretax Sp. z o.o.', 'Tech Solutions', 'Piekarnia "Złoty Chleb"', 'Auto Serwis Marek', 'Kwiaciarnia "Róża"', 'Lody Tradycyjne', 'Kancelaria Prawna', 'Sklep Spożywczy "Grosik"', 'Fryzjer "Styl"', 'Siłownia "Moc"'];
+    const whatDones = ['PIT-37 rozliczenie roczne', 'ESt. Niemcy + PIT 36+ZG', 'Korekta PIT-a 2023', 'Dokumenty do Kindergeld - wniosek', 'Analiza dokumentów kosztowych', 'Zestawienie wyciągów bankowych', 'Rozliczenie dochodów z zagranicy', 'Przygotowanie dokumentów do Freistellung', 'Wsparcie przy kontroli skarbowej', 'Konsultacja podatkowa'];
+
+    const docsEnum = Object.values(DocumentType);
+    const paymentEnum = Object.values(PaymentMethod);
+    const currencies = Object.values(Currency);
+
+    for (let i = 0; i < 100; i++) {
+      const firstName = firstNames[Math.floor(Math.random() * firstNames.length)];
+      const lastName = lastNames[Math.floor(Math.random() * lastNames.length)];
+      const company = Math.random() > 0.3 ? companies[Math.floor(Math.random() * companies.length)] : '';
+      const amount = Math.floor(Math.random() * 500) + 50;
+      const currency = currencies[Math.floor(Math.random() * currencies.length)];
+      const method = paymentEnum[Math.floor(Math.random() * paymentEnum.length)];
+      const whatDone = whatDones[Math.floor(Math.random() * whatDones.length)];
+      
+      const numDocs = Math.floor(Math.random() * 4);
+      const docs: DocumentType[] = [];
+      for (let j = 0; j < numDocs; j++) {
+        const doc = docsEnum[Math.floor(Math.random() * docsEnum.length)];
+        if (!docs.includes(doc)) docs.push(doc);
+      }
+
+      // Losowa data z ostatnich 3 miesięcy
+      const date = new Date();
+      date.setHours(Math.floor(Math.random() * 24), Math.floor(Math.random() * 60));
+      date.setDate(date.getDate() - Math.floor(Math.random() * 90));
+
+      const record: Omit<Record, 'id'> = {
+        fullName: `${firstName} ${lastName}`,
+        company,
+        date: date.toISOString(),
+        documents: docs,
+        whatDone,
+        payment: {
+          amount,
+          currency,
+          method
+        }
+      };
+
+      this.recordService.addRecord(record).subscribe({
+        next: (id) => console.log(`Added record ${i + 1}/100 with ID: ${id}`),
+        error: (err) => console.error(`Error adding record ${i + 1}:`, err)
+      });
+    }
+  }
+
   onDelete(recordId: string) {
     if (!this.isAdmin()) {
       alert('Tylko administrator może usuwać rekordy.');
       return;
     }
     if (confirm('Czy na pewno chcesz usunąć ten rekord?')) {
-      this.recordService.deleteRecord(recordId).subscribe();
+      this.recordService.deleteRecord(recordId).subscribe(() => {
+        this.records.update(current => current.filter(r => r.id !== recordId));
+      });
     }
   }
 
   onSave(recordData: Record | Omit<Record, 'id'>) {
     if ('id' in recordData && recordData.id) {
       this.recordService.updateRecord(recordData as Record).subscribe(() => {
+        this.records.update(current => current.map(r => r.id === (recordData as Record).id ? (recordData as Record) : r));
         this.closeForm();
       });
     } else {
-      this.recordService.addRecord(recordData).subscribe(() => {
+      this.recordService.addRecord(recordData as Omit<Record, 'id'>).subscribe((id) => {
+        const newRecord = { ...recordData, id } as Record;
+        this.records.update(current => [newRecord, ...current]);
         this.closeForm();
       });
     }

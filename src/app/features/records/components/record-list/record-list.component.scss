@@ -233,6 +233,35 @@
   }
 }
 
+.load-more-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 2rem;
+  padding-bottom: 2rem;
+
+  .load-more-btn {
+    background-color: white;
+    border: 1px solid #007bff;
+    color: #007bff;
+    padding: 10px 30px;
+    border-radius: 25px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+
+    &:hover:not(:disabled) {
+      background-color: #007bff;
+      color: white;
+    }
+
+    &:disabled {
+      border-color: #ccc;
+      color: #ccc;
+      cursor: not-allowed;
+    }
+  }
+}
+
 .documents-tags {
   display: flex;
   flex-wrap: wrap;

@@ -109,11 +109,19 @@
         </tr>
       } @empty {
         <tr>
-          <td colspan="7" class="empty-state">Brak rekordów do wyświetlenia.</td>
+          <td colspan="6" class="empty-state">Brak rekordów do wyświetlenia.</td>
         </tr>
       }
     </tbody>
   </table>
+
+  @if (hasMore()) {
+    <div class="load-more-container">
+      <button class="load-more-btn" [disabled]="loading()" (click)="loadMore()">
+        {{ loading() ? 'Ładowanie...' : 'Pokaż więcej' }}
+      </button>
+    </div>
+  }
 </div>
 
 @if (isFormOpen()) {
