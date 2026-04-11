@@ -53,6 +53,15 @@ export class RecordListComponent implements OnInit {
     customDateRange: new FormControl<(Date | null)[] | null>(null)
   });
 
+  resetFilters() {
+    this.filterForm.reset({
+      fullName: '',
+      company: '',
+      datePreset: 'all',
+      customDateRange: null
+    });
+  }
+
   filter = signal<RecordFilter>({
     fullName: '',
     company: '',

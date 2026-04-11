@@ -123,6 +123,33 @@
     }
   }
 
+  .reset-group {
+    justify-content: flex-end;
+
+    .reset-btn {
+      background-color: transparent;
+      color: #6c757d;
+      border: 1px solid #ced4da;
+      padding: 0.6rem 1rem;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+
+      &:hover {
+        background-color: #e9ecef;
+        color: #495057;
+        border-color: #adb5bd;
+      }
+
+      &:active {
+        background-color: #dee2e6;
+      }
+    }
+  }
+
   @media (max-width: 768px) {
     grid-template-columns: 1fr;
       
