@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
+import { Select } from 'primeng/select';
 import { Router } from '@angular/router';
 import { LoginService } from '../../services/login.service';
 import { AddUserForm } from '../../forms/add-user.form';
@@ -7,7 +8,7 @@ import { AddUserForm } from '../../forms/add-user.form';
 @Component({
   selector: 'app-add-user',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, Select],
   templateUrl: './add-user.component.html',
   styleUrl: './add-user.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -19,6 +20,12 @@ export class AddUserComponent {
   form = new AddUserForm();
   loading = false;
   errorMessage = signal('');
+
+  roles = [
+    { label: 'Admin', value: 'admin' },
+    { label: 'Pracownik', value: 'employee' },
+    { label: 'Do odczytu', value: 'readonly' }
+  ];
 
   onSubmit() {
     if (this.form.valid) {

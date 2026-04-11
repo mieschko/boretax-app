@@ -29,12 +29,13 @@
     <div class="filter-group date-filter">
       <label>Zakres dat</label>
       <div class="date-controls">
-        <select formControlName="datePreset">
-          <option value="all">Wszystko</option>
-          <option value="current-month">Obecny miesiąc</option>
-          <option value="last-month">Ostatni miesiąc</option>
-          <option value="custom">Zakres własny</option>
-        </select>
+        <p-select 
+          formControlName="datePreset" 
+          [options]="datePresets" 
+          optionLabel="label" 
+          optionValue="value" 
+          placeholder="Wybierz zakres">
+        </p-select>
 
         @if (filterForm.get('datePreset')?.value === 'custom') {
           <div class="custom-range">

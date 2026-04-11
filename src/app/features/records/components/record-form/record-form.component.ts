@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
+import { Select } from 'primeng/select';
 import { RecordForm } from '../../forms/record.form';
 import { Record } from '../../interfaces/record.interface';
 import { DocumentType } from '../../enums/document-type.enum';
@@ -10,7 +11,7 @@ import { Currency } from '../../enums/currency.enum';
 @Component({
   selector: 'app-record-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, Select],
   templateUrl: './record-form.component.html',
   styleUrl: './record-form.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

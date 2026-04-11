@@ -12,12 +12,13 @@ import { Currency } from '../../enums/currency.enum';
 import { RecordFormComponent } from '../record-form/record-form.component';
 import { map, tap, debounceTime, startWith, BehaviorSubject, switchMap } from 'rxjs';
 import { DatePickerModule } from 'primeng/datepicker';
+import { Select } from 'primeng/select';
 import { QueryDocumentSnapshot } from '@angular/fire/firestore';
 
 @Component({
   selector: 'app-record-list',
   standalone: true,
-  imports: [CommonModule, RecordFormComponent, FormsModule, ReactiveFormsModule, DatePickerModule],
+  imports: [CommonModule, RecordFormComponent, FormsModule, ReactiveFormsModule, DatePickerModule, Select],
   templateUrl: './record-list.component.html',
   styleUrl: './record-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -34,6 +35,13 @@ export class RecordListComponent implements OnInit {
   records = signal<Record[]>([]);
   hasMore = signal(true);
   loading = signal(false);
+
+  datePresets = [
+    { label: 'Wszystko', value: 'all' },
+    { label: 'Obecny miesiąc', value: 'current-month' },
+    { label: 'Ostatni miesiąc', value: 'last-month' },
+    { label: 'Zakres własny', value: 'custom' }
+  ];
 
   // Still keep a version for export that fetches all or just current filtered
   // For now let's focus on the paginated view
