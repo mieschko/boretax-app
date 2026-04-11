@@ -4,6 +4,8 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { RecordForm } from '../../forms/record.form';
 import { Record } from '../../interfaces/record.interface';
 import { DocumentType } from '../../enums/document-type.enum';
+import { PaymentMethod } from '../../enums/payment-method.enum';
+import { Currency } from '../../enums/currency.enum';
 
 @Component({
   selector: 'app-record-form',
@@ -22,7 +24,7 @@ export class RecordFormComponent implements OnInit {
       this.isEditMode = false;
       this.form.reset({
         date: new Date().toISOString(),
-        payment: { method: 'Gotówka', amount: 0 },
+        payment: { method: PaymentMethod.CASH, amount: 0, currency: Currency.PLN },
         documents: []
       });
     }
@@ -35,7 +37,8 @@ export class RecordFormComponent implements OnInit {
   isEditMode = false;
   
   availableDocuments = Object.values(DocumentType);
-  paymentMethods = ['Karta', 'Przelew', 'Gotówka', 'BLIK'];
+  paymentMethods = Object.values(PaymentMethod);
+  currencies = Object.values(Currency);
 
   ngOnInit() {}
 

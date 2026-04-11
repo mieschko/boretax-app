@@ -1,7 +1,7 @@
-@if (user$ | async; as user) {
+@if (user(); as u) {
   <header class="app-header">
     <div class="header-left">
-      <span class="user-name">{{ user.displayName || user.email }}</span>
+      <span class="user-name">{{ u.displayName || u.email }}</span>
     </div>
 
     <div class="header-center">
@@ -12,7 +12,7 @@
       <div class="dropdown">
         <button class="dropbtn">Menu &#9662;</button>
         <div class="dropdown-content">
-          @if (isAdmin$ | async) {
+          @if (isAdmin()) {
             <a routerLink="/add-user">Add User</a>
           }
           <button (click)="logout()">Wyloguj</button>

@@ -1,14 +1,18 @@
 import { DocumentType } from '../enums/document-type.enum';
+import { PaymentMethod } from '../enums/payment-method.enum';
+
+import { Currency } from '../enums/currency.enum';
 
 export interface Record {
   id: string;
   date: string; // ISO string for UTC Date
-  firstName: string;
-  lastName: string;
+  fullName: string;
+  company?: string;
   documents: DocumentType[];
   whatDone: string;
   payment: {
-    method: string;
+    method: PaymentMethod;
     amount: number;
+    currency: Currency;
   };
 }

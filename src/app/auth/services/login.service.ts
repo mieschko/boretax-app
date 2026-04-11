@@ -9,6 +9,7 @@ import {
 } from '@angular/fire/auth';
 import { doc, docData, Firestore, setDoc } from '@angular/fire/firestore';
 import { catchError, finalize, from, map, Observable, of, switchMap, tap, throwError } from 'rxjs';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { deleteApp, initializeApp } from '@angular/fire/app';
 import { firebaseConfig } from '../../../config/firebase.config';
 import { AppUser, UserRole } from '../../model/auth.model';
@@ -23,10 +24,7 @@ const addUserInstance = initializeApp(firebaseConfig, 'AddUserInstance');
 export class LoginService {
   private auth = inject(Auth);
   private firestore = inject(Firestore);
-  user$ = user(this.auth).pipe(
-    tap((firebaseUser) => {
-      console.log('user', firebaseUser?.uid);
-    }),
+  private user$ = user(this.auth).pipe(
     switchMap((firebaseUser) => {
       if (!firebaseUser) return of(null);
 
@@ -34,6 +32,10 @@ export class LoginService {
       return docData(userRef) as Observable<AppUser | null>;
     }),
   );
+
+  user = toSignal(this.user$);
+  
+  
 
   // W rzeczywistości dane ról trzymamy w Firestore w kolekcji 'users'
   // Mock ról dla bieżącej sesji (dla celów demonstracyjnych)

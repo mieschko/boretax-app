@@ -58,24 +58,45 @@
   border-radius: 4px;
 }
 
-button {
-  width: 100%;
-  padding: 12px;
-  background-color: #007bff;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 16px;
-  transition: background-color 0.2s;
+.form-actions {
+  display: flex;
+  gap: 15px;
+  margin-top: 20px;
 
-  &:hover:not(:disabled) {
-    background-color: #0056b3;
+  button {
+    flex: 1;
+    width: auto;
+    padding: 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 16px;
+    transition: all 0.2s;
   }
 
-  &:disabled {
-    background-color: #ccc;
-    cursor: not-allowed;
+  .btn-cancel {
+    background-color: white;
+    border: 1px solid #ddd;
+    color: #666;
+
+    &:hover {
+      background-color: #f8f9fa;
+      border-color: #ccc;
+    }
+  }
+
+  button[type="submit"] {
+    background-color: #007bff;
+    color: white;
+    border: none;
+
+    &:hover:not(:disabled) {
+      background-color: #0056b3;
+    }
+
+    &:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
   }
 }

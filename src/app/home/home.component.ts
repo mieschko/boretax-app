@@ -7,10 +7,10 @@ import { RecordListComponent } from '../features/records/components/record-list/
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [RouterLink, AsyncPipe, RecordListComponent],
+  imports: [RouterLink, RecordListComponent],
   template: `
     <div class="home-container">
-      @if (user$ | async; as user) {
+      @if (user()) {
         <app-record-list />
       } @else {
         <div class="guest-info">
@@ -23,6 +23,7 @@ import { RecordListComponent } from '../features/records/components/record-list/
   `,
   styles: [`
     .home-container {
+      width: 100%;
       max-width: 1200px;
       margin: 50px auto;
       text-align: center;
@@ -50,7 +51,7 @@ import { RecordListComponent } from '../features/records/components/record-list/
 })
 export class HomeComponent {
   private loginService = inject(LoginService);
-  user$ = this.loginService.user$;
+  user = this.loginService.user;
 
   logout() {
     this.loginService.logout().subscribe();

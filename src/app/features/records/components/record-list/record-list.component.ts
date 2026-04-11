@@ -1,10 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RecordService } from '../../services/record.service';
 import { ExcelService } from '../../../../core/services/excel.service';
+import { LoginService } from '../../../../auth/services/login.service';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Record } from '../../interfaces/record.interface';
 import { RecordFormComponent } from '../record-form/record-form.component';
+import { map, tap } from 'rxjs';
 
 @Component({
   selector: 'app-record-list',
@@ -17,9 +19,15 @@ import { RecordFormComponent } from '../record-form/record-form.component';
 export class RecordListComponent {
   private recordService = inject(RecordService);
   private excelService = inject(ExcelService);
+  private loginService = inject(LoginService);
   
-  records = toSignal(this.recordService.getRecords(), { initialValue: [] });
+  records = toSignal(this.recordService.getRecords().pipe(
+    tap(records => console.log('Fetched records:', records)),
+  ), { initialValue: [] });
   
+  user = this.loginService.user;
+  isAdmin = computed(() => this.user()?.role === 'admin');
+
   isFormOpen = signal(false);
   selectedRecord = signal<Record | null>(null);
 
@@ -41,6 +49,10 @@ export class RecordListComponent {
   }
 
   onDelete(recordId: string) {
+    if (!this.isAdmin()) {
+      alert('Tylko administrator może usuwać rekordy.');
+      return;
+    }
     if (confirm('Czy na pewno chcesz usunąć ten rekord?')) {
       this.recordService.deleteRecord(recordId).subscribe();
     }

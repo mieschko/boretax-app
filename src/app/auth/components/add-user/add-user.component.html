@@ -54,9 +54,12 @@
       </select>
     </div>
 
-    <button type="submit" [disabled]="form.invalid || loading">
-      {{ loading ? 'Dodawanie...' : 'Dodaj użytkownika' }}
-    </button>
+    <div class="form-actions">
+      <button type="button" class="btn-cancel" (click)="onCancel()">Anuluj</button>
+      <button type="submit" [disabled]="form.invalid || loading">
+        {{ loading ? 'Dodawanie...' : 'Dodaj użytkownika' }}
+      </button>
+    </div>
 
     @if (errorMessage()) {
       <div class="error-general">

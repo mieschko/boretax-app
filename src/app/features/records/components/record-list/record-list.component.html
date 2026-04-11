@@ -10,8 +10,7 @@
     <thead>
       <tr>
         <th>Data</th>
-        <th>Imię</th>
-        <th>Nazwisko</th>
+        <th>Klient / Firma</th>
         <th>Dokumenty</th>
         <th>Co zrobiono</th>
         <th>Płatność</th>
@@ -27,8 +26,14 @@
               <span class="date">{{ record.date | date: 'yyyy-MM-dd' }}</span>
             </div>
           </td>
-          <td>{{ record.firstName }}</td>
-          <td>{{ record.lastName }}</td>
+          <td>
+            <div class="client-info">
+              <span class="full-name">{{ record.fullName }}</span>
+              @if (record.company) {
+                <span class="company-name">{{ record.company }}</span>
+              }
+            </div>
+          </td>
           <td class="documents-tags-cell">
             <div class="documents-tags" [title]="record.documents.join(', ')">
               @for (doc of record.documents; track doc) {
@@ -41,7 +46,7 @@
           </td>
           <td>
             <div class="payment-info">
-              <span class="payment-amount">{{ record.payment.amount | currency: 'PLN' : 'symbol' : '1.2-2' }}</span>
+              <span class="payment-amount">{{ record.payment.amount | currency: record.payment.currency : 'symbol' : '1.2-2' }}</span>
               <span class="payment-method tag">{{ record.payment.method }}</span>
             </div>
           </td>
@@ -50,7 +55,9 @@
               <button class="dropdown-btn">⋮</button>
               <div class="dropdown-content">
                 <button (click)="onEdit(record.id)">Edytuj</button>
-                <button (click)="onDelete(record.id)" class="delete-btn">Usuń</button>
+                @if (isAdmin()) {
+                  <button (click)="onDelete(record.id)" class="delete-btn">Usuń</button>
+                }
               </div>
             </div>
           </td>

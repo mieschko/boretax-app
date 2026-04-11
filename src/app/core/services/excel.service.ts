@@ -12,8 +12,8 @@ export class ExcelService {
     const dataToExport = records.map(record => ({
       'ID': record.id,
       'Data': new Date(record.date).toLocaleString('pl-PL'),
-      'Imię': record.firstName,
-      'Nazwisko': record.lastName,
+      'Klient': record.fullName,
+      'Firma': record.company || '',
       'Dokumenty': record.documents.join(', '),
       'Co zrobiono': record.whatDone,
       'Metoda płatności': record.payment.method,
@@ -60,8 +60,8 @@ export class ExcelService {
     worksheet['!cols'] = [
       { wch: 10 }, // ID
       { wch: 20 }, // Data
-      { wch: 15 }, // Imię
-      { wch: 20 }, // Nazwisko
+      { wch: 25 }, // Klient
+      { wch: 25 }, // Firma
       { wch: 40 }, // Dokumenty
       { wch: 60 }, // Co zrobiono
       { wch: 15 }, // Metoda płatności

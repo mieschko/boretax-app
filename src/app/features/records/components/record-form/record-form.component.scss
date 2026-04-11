@@ -32,7 +32,7 @@
   }
 }
 
-.form-field {
+.form-field, .form-field-group {
   display: flex;
   flex-direction: column;
   margin-bottom: 1.25rem;
@@ -74,6 +74,19 @@
     color: #888;
     text-align: right;
     margin-top: 0.2rem;
+  }
+}
+
+.amount-currency-group {
+  display: flex;
+  gap: 0.5rem;
+
+  input {
+    flex: 1;
+  }
+
+  select {
+    width: 80px;
   }
 }
 

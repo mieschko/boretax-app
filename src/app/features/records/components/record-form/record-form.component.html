@@ -5,19 +5,16 @@
     <form [formGroup]="form" (ngSubmit)="onSubmit()">
       <div class="form-row">
         <div class="form-field">
-          <label for="firstName">Imię</label>
-          <input id="firstName" type="text" formControlName="firstName" placeholder="Imię" />
-          @if (form.firstNameControl.touched && form.firstNameControl.invalid) {
-            <span class="error">Imię jest wymagane.</span>
+          <label for="fullName">Imię i Nazwisko</label>
+          <input id="fullName" type="text" formControlName="fullName" placeholder="Imię i Nazwisko" />
+          @if (form.fullNameControl.touched && form.fullNameControl.invalid) {
+            <span class="error">Imię i nazwisko są wymagane.</span>
           }
         </div>
         
         <div class="form-field">
-          <label for="lastName">Nazwisko</label>
-          <input id="lastName" type="text" formControlName="lastName" placeholder="Nazwisko" />
-          @if (form.lastNameControl.touched && form.lastNameControl.invalid) {
-            <span class="error">Nazwisko jest wymagane.</span>
-          }
+          <label for="company">Firma</label>
+          <input id="company" type="text" formControlName="company" placeholder="Nazwa firmy (opcjonalnie)" />
         </div>
       </div>
 
@@ -34,24 +31,25 @@
             </button>
           }
         </div>
-        @if (form.documentsControl.touched && form.documentsControl.invalid) {
-          <span class="error">Wybierz przynajmniej jeden dokument.</span>
-        }
       </div>
 
       <div class="form-field">
         <label for="whatDone">Co zrobiono</label>
         <textarea id="whatDone" formControlName="whatDone" placeholder="Opis prac (max 200 znaków)" maxlength="200"></textarea>
         <div class="char-count">{{ form.whatDoneControl.value.length }}/200</div>
-        @if (form.whatDoneControl.touched && form.whatDoneControl.invalid) {
-          <span class="error">Opis prac jest wymagany.</span>
-        }
       </div>
 
       <div class="form-row" formGroupName="payment">
-        <div class="form-field">
-          <label for="paymentAmount">Kwota (zł)</label>
-          <input id="paymentAmount" type="number" formControlName="amount" step="0.01" />
+        <div class="form-field-group">
+          <label for="paymentAmount">Kwota</label>
+          <div class="amount-currency-group">
+            <input id="paymentAmount" type="number" formControlName="amount" step="0.01" />
+            <select formControlName="currency">
+              @for (currency of currencies; track currency) {
+                <option [value]="currency">{{ currency }}</option>
+              }
+            </select>
+          </div>
           @if (form.paymentAmountControl.touched && form.paymentAmountControl.invalid) {
             <span class="error">Podaj poprawną kwotę.</span>
           }
