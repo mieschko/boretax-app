@@ -6,6 +6,51 @@
       <button class="export-btn" (click)="exportToExcel()">Eksportuj do Excel</button>
     </div>
   </div>
+
+  <div class="filter-section" [formGroup]="filterForm">
+    <div class="filter-group">
+      <label for="filterFullName">Klient</label>
+      <input 
+        id="filterFullName" 
+        type="text" 
+        formControlName="fullName" 
+        placeholder="Filtruj po imieniu/nazwisku" />
+    </div>
+
+    <div class="filter-group">
+      <label for="filterCompany">Firma</label>
+      <input 
+        id="filterCompany" 
+        type="text" 
+        formControlName="company" 
+        placeholder="Filtruj po firmie" />
+    </div>
+
+    <div class="filter-group date-filter">
+      <label>Zakres dat</label>
+      <div class="date-controls">
+        <select formControlName="datePreset">
+          <option value="all">Wszystko</option>
+          <option value="current-month">Obecny miesiąc</option>
+          <option value="last-month">Ostatni miesiąc</option>
+          <option value="custom">Zakres własny</option>
+        </select>
+
+        @if (filterForm.get('datePreset')?.value === 'custom') {
+          <div class="custom-range">
+            <p-datePicker 
+              formControlName="customDateRange" 
+              selectionMode="range" 
+              [readonlyInput]="true"
+              placeholder="Wybierz zakres dat"
+              dateFormat="yy-mm-dd"
+              appendTo="body" />
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
   <table class="records-table">
     <thead>
       <tr>
@@ -18,7 +63,7 @@
       </tr>
     </thead>
     <tbody>
-      @for (record of records(); track record.id) {
+      @for (record of filteredRecords(); track record.id) {
         <tr>
           <td class="date-cell">
             <div class="date-container">
