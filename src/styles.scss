@@ -15,3 +15,13 @@ html, body {
     text-align: center;
   }
 }
+
+/* Ujednolicenie czcionki w komponentach dropdown/list PrimeNG */
+.p-select-label, 
+.p-select-option, 
+.p-menuitem-link, 
+.p-datepicker-header, 
+.p-datepicker-calendar td > span {
+  font-family: inherit;
+  font-size: 14px;
+}
