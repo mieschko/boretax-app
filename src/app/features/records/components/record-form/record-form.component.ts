@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
 import { RecordForm } from '../../forms/record.form';
 import { Record } from '../../interfaces/record.interface';
+import { DocumentType } from '../../enums/document-type.enum';
 
 @Component({
   selector: 'app-record-form',
@@ -17,7 +18,6 @@ export class RecordFormComponent implements OnInit {
     if (value) {
       this.isEditMode = true;
       this.form.patchValue(value);
-      this.availableDocuments = [...new Set([...this.availableDocuments, ...value.documents])];
     } else {
       this.isEditMode = false;
       this.form.reset({
@@ -34,12 +34,12 @@ export class RecordFormComponent implements OnInit {
   form = new RecordForm();
   isEditMode = false;
   
-  availableDocuments = ['PIT', 'VAT', 'CIT', 'ZUS', 'REGON', 'KRS', 'Upoważnienie', 'Wniosek', 'Faktura', 'Umowa', 'Aneks', 'Zaświadczenie'];
+  availableDocuments = Object.values(DocumentType);
   paymentMethods = ['Karta', 'Przelew', 'Gotówka', 'BLIK'];
 
   ngOnInit() {}
 
-  toggleDocument(doc: string) {
+  toggleDocument(doc: DocumentType) {
     const currentDocs = this.form.documentsControl.value || [];
     if (currentDocs.includes(doc)) {
       this.form.documentsControl.setValue(currentDocs.filter(d => d !== doc));
