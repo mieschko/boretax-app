@@ -9,15 +9,8 @@
     </div>
 
     <div class="header-right">
-      <div class="dropdown">
-        <button class="dropbtn">Menu &#9662;</button>
-        <div class="dropdown-content">
-          @if (isAdmin()) {
-            <a routerLink="/add-user">Add User</a>
-          }
-          <button (click)="logout()">Wyloguj</button>
-        </div>
-      </div>
+      <button class="menu-btn" (click)="menu.toggle($event)">Menu &#9662;</button>
+      <p-menu #menu [model]="menuItems()" [popup]="true" appendTo="body"></p-menu>
     </div>
   </header>
 }

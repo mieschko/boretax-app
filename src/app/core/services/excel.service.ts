@@ -1,23 +1,24 @@
 import { Injectable } from '@angular/core';
 import * as XLSX from 'xlsx-js-style';
-import { Record } from '../../features/records/interfaces/record.interface';
+import { CustomerVisitRecord } from '../../features/records/interfaces/record.interface';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ExcelService {
 
-  exportRecordsToExcel(records: Record[], fileName: string = 'records.xlsx'): void {
+  exportRecordsToExcel(records: CustomerVisitRecord[], fileName: string = 'records.xlsx'): void {
     // Przygotowanie danych do formatu płaskiego (Excel nie lubi zagnieżdżonych obiektów/tablic)
     const dataToExport = records.map(record => ({
-      'ID': record.id,
+      // 'ID': record.id,
       'Data': new Date(record.date).toLocaleString('pl-PL'),
-      'Klient': record.fullName,
+      'Klient': `${record.firstName} ${record.lastName}`,
       'Firma': record.company || '',
       'Dokumenty': record.documents.join(', '),
       'Co zrobiono': record.whatDone,
       'Metoda płatności': record.payment.method,
-      'Kwota (PLN)': record.payment.amount
+      'Kwota': record.payment.amount,
+      'Waluta': record.payment.currency,
     }));
 
     const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(dataToExport);
@@ -44,8 +45,8 @@ export class ExcelService {
         };
 
         // Formatowanie waluty dla kolumny "Kwota (PLN)" (kolumna H, indeks 7)
-        if (C === 7 && R > 0) {
-          worksheet[cellAddress].z = '#,##0.00 "zł"';
+        if (C === 6 && R > 0) {
+          worksheet[cellAddress].z = '#,##0.00';
         }
 
         // Pogrubienie nagłówka
@@ -58,7 +59,7 @@ export class ExcelService {
     
     // Ustawienie szerokości kolumn (wch - szerokość w znakach)
     worksheet['!cols'] = [
-      { wch: 10 }, // ID
+      // { wch: 10 }, // ID
       { wch: 20 }, // Data
       { wch: 25 }, // Klient
       { wch: 25 }, // Firma
@@ -66,6 +67,7 @@ export class ExcelService {
       { wch: 60 }, // Co zrobiono
       { wch: 15 }, // Metoda płatności
       { wch: 12 }, // Kwota (PLN)
+      { wch: 10 }, // Currency
     ];
 
     const workbook: XLSX.WorkBook = { 

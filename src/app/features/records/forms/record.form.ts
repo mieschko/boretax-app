@@ -8,7 +8,8 @@ export class RecordForm extends FormGroup {
     super({
       id: new FormControl(''),
       date: new FormControl(new Date().toISOString(), { validators: [Validators.required], nonNullable: true }),
-      fullName: new FormControl('', { validators: [Validators.required], nonNullable: true }),
+      firstName: new FormControl('', { validators: [Validators.required], nonNullable: true }),
+      lastName: new FormControl('', { validators: [Validators.required], nonNullable: true }),
       company: new FormControl('', { nonNullable: true }),
       documents: new FormControl<DocumentType[]>([], { nonNullable: true }),
       whatDone: new FormControl('', { validators: [Validators.maxLength(200)], nonNullable: true }),
@@ -22,7 +23,8 @@ export class RecordForm extends FormGroup {
 
   get idControl() { return this.get('id') as FormControl; }
   get dateControl() { return this.get('date') as FormControl; }
-  get fullNameControl() { return this.get('fullName') as FormControl; }
+  get firstNameControl() { return this.get('firstName') as FormControl; }
+  get lastNameControl() { return this.get('lastName') as FormControl; }
   get companyControl() { return this.get('company') as FormControl; }
   get documentsControl() { return this.get('documents') as FormControl<DocumentType[]>; }
   get whatDoneControl() { return this.get('whatDone') as FormControl; }

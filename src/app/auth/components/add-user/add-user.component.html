@@ -47,11 +47,7 @@
 
     <div class="form-field">
       <label for="role">Rola</label>
-      <select id="role" formControlName="role">
-        <option value="admin">Admin</option>
-        <option value="employee">Pracownik</option>
-        <option value="readonly">Do odczytu</option>
-      </select>
+      <p-select id="role" formControlName="role" [options]="roles" optionLabel="label" optionValue="value" placeholder="Wybierz rolę"></p-select>
     </div>
 
     <div class="form-actions">

@@ -50,6 +50,124 @@
   }
 }
 
+.filter-section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  background: #f8f9fa;
+  padding: 1.5rem;
+  border-radius: 8px;
+  margin-bottom: 2rem;
+  border: 1px solid #e9ecef;
+  align-items: end;
+
+  .filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #495057;
+    }
+
+    input, select {
+      padding: 0.6rem;
+      border: 1px solid #ced4da;
+      border-radius: 4px;
+      font-size: 0.9rem;
+
+      &:focus {
+        outline: none;
+        border-color: #007bff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+      }
+    }
+  }
+
+  .date-filter {
+    grid-column: span 2;
+      
+    .date-controls {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+
+      select {
+        min-width: 150px;
+      }
+
+      .custom-range {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+          
+        ::v-deep .p-datepicker {
+          width: 250px;
+        }
+
+        ::v-deep .p-inputtext {
+          padding: 0.5rem;
+          font-size: 0.9rem;
+          border: 1px solid #ced4da;
+          border-radius: 4px;
+          width: 100%;
+          min-width: 220px;
+        }
+
+        .range-sep {
+          color: #6c757d;
+        }
+      }
+    }
+  }
+
+  .reset-group {
+    justify-content: flex-end;
+
+    .reset-btn {
+      background-color: transparent;
+      color: #6c757d;
+      border: 1px solid #ced4da;
+      padding: 0.6rem 1rem;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+
+      &:hover {
+        background-color: #e9ecef;
+        color: #495057;
+        border-color: #adb5bd;
+      }
+
+      &:active {
+        background-color: #dee2e6;
+      }
+    }
+  }
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+      
+    .date-filter {
+      grid-column: span 1;
+        
+      .date-controls {
+        flex-direction: column;
+        align-items: flex-start;
+          
+        select {
+          width: 100%;
+        }
+      }
+    }
+  }
+}
+
 .records-table {
   width: 100%;
   border-collapse: collapse;
@@ -66,6 +184,7 @@
 
   .date-cell {
     width: 60px;
+    min-width: 90px;
 
     .date-container {
       display: flex;
@@ -139,6 +258,35 @@
     width: 1%;
     white-space: nowrap;
     text-align: center;
+  }
+}
+
+.load-more-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 2rem;
+  padding-bottom: 2rem;
+
+  .load-more-btn {
+    background-color: white;
+    border: 1px solid #007bff;
+    color: #007bff;
+    padding: 10px 30px;
+    border-radius: 25px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+
+    &:hover:not(:disabled) {
+      background-color: #007bff;
+      color: white;
+    }
+
+    &:disabled {
+      border-color: #ccc;
+      color: #ccc;
+      cursor: not-allowed;
+    }
   }
 }
 

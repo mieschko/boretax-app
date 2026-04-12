@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
+import { Select } from 'primeng/select';
 import { RecordForm } from '../../forms/record.form';
-import { Record } from '../../interfaces/record.interface';
+import { CustomerVisitRecord } from '../../interfaces/record.interface';
 import { DocumentType } from '../../enums/document-type.enum';
 import { PaymentMethod } from '../../enums/payment-method.enum';
 import { Currency } from '../../enums/currency.enum';
@@ -10,13 +11,13 @@ import { Currency } from '../../enums/currency.enum';
 @Component({
   selector: 'app-record-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, Select],
   templateUrl: './record-form.component.html',
   styleUrl: './record-form.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RecordFormComponent implements OnInit {
-  @Input() set record(value: Record | null) {
+  @Input() set record(value: CustomerVisitRecord | null) {
     if (value) {
       this.isEditMode = true;
       this.form.patchValue(value);
@@ -30,7 +31,7 @@ export class RecordFormComponent implements OnInit {
     }
   }
   
-  @Output() save = new EventEmitter<Record | Omit<Record, 'id'>>();
+  @Output() save = new EventEmitter<CustomerVisitRecord | Omit<CustomerVisitRecord, 'id'>>();
   @Output() cancel = new EventEmitter<void>();
 
   form = new RecordForm();

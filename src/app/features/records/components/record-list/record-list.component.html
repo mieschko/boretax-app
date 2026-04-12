@@ -6,6 +6,65 @@
       <button class="export-btn" (click)="exportToExcel()">Eksportuj do Excel</button>
     </div>
   </div>
+
+  <div class="filter-section" [formGroup]="filterForm">
+    <div class="filter-group">
+      <label for="filterFirstName">Imię</label>
+      <input 
+        id="filterFirstName" 
+        type="text" 
+        formControlName="firstName" 
+        placeholder="Filtruj po imieniu" />
+    </div>
+
+    <div class="filter-group">
+      <label for="filterLastName">Nazwisko</label>
+      <input 
+        id="filterLastName" 
+        type="text" 
+        formControlName="lastName" 
+        placeholder="Filtruj po nazwisku" />
+    </div>
+
+    <div class="filter-group">
+      <label for="filterCompany">Firma</label>
+      <input 
+        id="filterCompany" 
+        type="text" 
+        formControlName="company" 
+        placeholder="Filtruj po firmie" />
+    </div>
+
+    <div class="filter-group date-filter">
+      <label>Zakres dat</label>
+      <div class="date-controls">
+        <p-select 
+          formControlName="datePreset" 
+          [options]="datePresets" 
+          optionLabel="label" 
+          optionValue="value" 
+          placeholder="Wybierz zakres">
+        </p-select>
+
+        @if (filterForm.get('datePreset')?.value === 'custom') {
+          <div class="custom-range">
+            <p-datePicker 
+              formControlName="customDateRange" 
+              selectionMode="range" 
+              [readonlyInput]="true"
+              placeholder="Wybierz zakres dat"
+              dateFormat="yy-mm-dd"
+              appendTo="body" />
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="filter-group reset-group">
+      <button type="button" class="reset-btn" (click)="resetFilters()">Resetuj filtry</button>
+    </div>
+  </div>
+
   <table class="records-table">
     <thead>
       <tr>
@@ -28,7 +87,7 @@
           </td>
           <td>
             <div class="client-info">
-              <span class="full-name">{{ record.fullName }}</span>
+              <span class="full-name">{{ record.firstName }} {{ record.lastName }}</span>
               @if (record.company) {
                 <span class="company-name">{{ record.company }}</span>
               }
@@ -64,11 +123,19 @@
         </tr>
       } @empty {
         <tr>
-          <td colspan="7" class="empty-state">Brak rekordów do wyświetlenia.</td>
+          <td colspan="6" class="empty-state">Brak rekordów do wyświetlenia.</td>
         </tr>
       }
     </tbody>
   </table>
+
+  @if (hasMore()) {
+    <div class="load-more-container">
+      <button class="load-more-btn" [disabled]="loading()" (click)="loadMoreRecords()">
+        {{ loading() ? 'Ładowanie...' : 'Pokaż więcej' }}
+      </button>
+    </div>
+  }
 </div>
 
 @if (isFormOpen()) {

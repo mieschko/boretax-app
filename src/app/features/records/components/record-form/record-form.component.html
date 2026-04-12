@@ -5,13 +5,23 @@
     <form [formGroup]="form" (ngSubmit)="onSubmit()">
       <div class="form-row">
         <div class="form-field">
-          <label for="fullName">Imię i Nazwisko</label>
-          <input id="fullName" type="text" formControlName="fullName" placeholder="Imię i Nazwisko" />
-          @if (form.fullNameControl.touched && form.fullNameControl.invalid) {
-            <span class="error">Imię i nazwisko są wymagane.</span>
+          <label for="firstName">Imię</label>
+          <input id="firstName" type="text" formControlName="firstName" placeholder="Imię" />
+          @if (form.firstNameControl.touched && form.firstNameControl.invalid) {
+            <span class="error">Imię jest wymagane.</span>
           }
         </div>
         
+        <div class="form-field">
+          <label for="lastName">Nazwisko</label>
+          <input id="lastName" type="text" formControlName="lastName" placeholder="Nazwisko" />
+          @if (form.lastNameControl.touched && form.lastNameControl.invalid) {
+            <span class="error">Nazwisko jest wymagane.</span>
+          }
+        </div>
+      </div>
+      
+      <div class="form-row">
         <div class="form-field">
           <label for="company">Firma</label>
           <input id="company" type="text" formControlName="company" placeholder="Nazwa firmy (opcjonalnie)" />
@@ -39,16 +49,12 @@
         <div class="char-count">{{ form.whatDoneControl.value.length }}/200</div>
       </div>
 
-      <div class="form-row" formGroupName="payment">
+      <div class="form-row payment-row" formGroupName="payment">
         <div class="form-field-group">
-          <label for="paymentAmount">Kwota</label>
+          <label for="paymentAmount">Kwota i Waluta</label>
           <div class="amount-currency-group">
             <input id="paymentAmount" type="number" formControlName="amount" step="0.01" />
-            <select formControlName="currency">
-              @for (currency of currencies; track currency) {
-                <option [value]="currency">{{ currency }}</option>
-              }
-            </select>
+            <p-select formControlName="currency" [options]="currencies" placeholder="Wybierz walutę"></p-select>
           </div>
           @if (form.paymentAmountControl.touched && form.paymentAmountControl.invalid) {
             <span class="error">Podaj poprawną kwotę.</span>
@@ -57,11 +63,7 @@
 
         <div class="form-field">
           <label for="paymentMethod">Metoda płatności</label>
-          <select id="paymentMethod" formControlName="method">
-            @for (method of paymentMethods; track method) {
-              <option [value]="method">{{ method }}</option>
-            }
-          </select>
+          <p-select id="paymentMethod" formControlName="method" [options]="paymentMethods" placeholder="Wybierz metodę"></p-select>
         </div>
       </div>
 
