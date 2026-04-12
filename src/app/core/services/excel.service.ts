@@ -1,13 +1,13 @@
 import { Injectable } from '@angular/core';
 import * as XLSX from 'xlsx-js-style';
-import { Record } from '../../features/records/interfaces/record.interface';
+import { CustomerVisitRecord } from '../../features/records/interfaces/record.interface';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ExcelService {
 
-  exportRecordsToExcel(records: Record[], fileName: string = 'records.xlsx'): void {
+  exportRecordsToExcel(records: CustomerVisitRecord[], fileName: string = 'records.xlsx'): void {
     // Przygotowanie danych do formatu płaskiego (Excel nie lubi zagnieżdżonych obiektów/tablic)
     const dataToExport = records.map(record => ({
       'ID': record.id,
@@ -17,7 +17,8 @@ export class ExcelService {
       'Dokumenty': record.documents.join(', '),
       'Co zrobiono': record.whatDone,
       'Metoda płatności': record.payment.method,
-      'Kwota (PLN)': record.payment.amount
+      'Kwota': record.payment.amount,
+      'Waluta': record.payment.currency,
     }));
 
     const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(dataToExport);
@@ -66,6 +67,7 @@ export class ExcelService {
       { wch: 60 }, // Co zrobiono
       { wch: 15 }, // Metoda płatności
       { wch: 12 }, // Kwota (PLN)
+      { wch: 6 }, // Currency
     ];
 
     const workbook: XLSX.WorkBook = { 

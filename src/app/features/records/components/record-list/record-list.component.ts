@@ -13,7 +13,7 @@ import { RecordService } from '../../services/record.service';
 import { ExcelService } from '../../../../core/services/excel.service';
 import { LoginService } from '../../../../auth/services/login.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DateRangePreset, Record, RecordFilter } from '../../interfaces/record.interface';
+import { DateRangePreset, CustomerVisitRecord, RecordFilter } from '../../interfaces/record.interface';
 import { DocumentType } from '../../enums/document-type.enum';
 import { PaymentMethod } from '../../enums/payment-method.enum';
 import { Currency } from '../../enums/currency.enum';
@@ -65,7 +65,7 @@ export class RecordListComponent implements OnInit {
 
   private lastVisibleDoc: QueryDocumentSnapshot | null = null;
 
-  pageChunks = signal<Record[][]>([]);
+  pageChunks = signal<CustomerVisitRecord[][]>([]);
 
   records = computed(() => {
    return uniqBy(this.pageChunks().flat(), 'id');
@@ -207,7 +207,7 @@ export class RecordListComponent implements OnInit {
   isAdmin = computed(() => this.user()?.role === 'admin');
 
   isFormOpen = signal(false);
-  selectedRecord = signal<Record | null>(null);
+  selectedRecord = signal<CustomerVisitRecord | null>(null);
 
   exportToExcel() {
     alert('Implement exprot to excel');
@@ -237,13 +237,23 @@ export class RecordListComponent implements OnInit {
     }
   }
 
-  onSave(recordData: Record | Omit<Record, 'id'>) {
+  onSave(recordData: CustomerVisitRecord | Omit<CustomerVisitRecord, 'id'>) {
     if ('id' in recordData && recordData.id) {
-      this.recordService.updateRecord(recordData as Record).subscribe((next) => {
+      const editedRecord = recordData as CustomerVisitRecord;
+      editedRecord.edited = {
+        by: this.user()?.email ?? 'unknown',
+        at: new Date().toISOString(),
+      }
+      this.recordService.updateRecord(recordData as CustomerVisitRecord).subscribe((next) => {
         this.closeForm();
       });
     } else {
-      this.recordService.addRecord(recordData as Omit<Record, 'id'>).subscribe((id) => {
+      const newRecord = recordData;
+      newRecord.created = {
+        by: this.user()?.email ?? 'unknown',
+        at: new Date().toISOString(),
+      }
+      this.recordService.addRecord(newRecord as Omit<CustomerVisitRecord, 'id'>).subscribe((id) => {
         this.closeForm();
       });
     }

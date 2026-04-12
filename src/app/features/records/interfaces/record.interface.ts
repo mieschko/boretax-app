@@ -3,10 +3,18 @@ import { PaymentMethod } from '../enums/payment-method.enum';
 
 import { Currency } from '../enums/currency.enum';
 
-export interface Record {
+export interface CustomerVisitRecord {
   id: string;
   date: string; // ISO string for UTC Date
   fullName: string;
+  created: {
+    by: string;
+    at: string;
+  }
+  edited?: {
+    by: string;
+    at: string;
+  }
   company?: string;
   documents: DocumentType[];
   whatDone: string;
@@ -15,6 +23,10 @@ export interface Record {
     amount: number;
     currency: Currency;
   };
+  changes: {
+    prevValue: Partial<CustomerVisitRecord>;
+    newValue: Partial<CustomerVisitRecord>;
+  }
 }
 
 export type DateRangePreset = 'current-month' | 'last-month' | 'custom' | 'all';
