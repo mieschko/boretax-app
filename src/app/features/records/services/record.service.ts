@@ -41,17 +41,20 @@ export class RecordService {
   private firestore = inject(Firestore);
   private collectionName = CUSTORMER_VISIT_RECORDS_COLLECTION;
 
-  private paginationLimit = 5;
+  private paginationLimit = 50;
 
   private buildConstraints(filters: RecordFilter): QueryConstraint[] {
     const constraints: QueryConstraint[] = [];
 
-    // if (filters.fullName) {
-    //   constraints.push(where('fullName', 'in', filters.fullName));
-    // }
+    if (filters.firstName) {
+      constraints.push(where('_firstName', '==', filters.firstName.trim().toLowerCase()));
+    }
+    if (filters.lastName) {
+      constraints.push(where('_lastName', '==', filters.lastName.trim().toLowerCase()));
+    }
 
     if (filters.company) {
-      constraints.push(where('category', '==', filters.company));
+      constraints.push(where('_company', '==', filters.company));
     }
 
     if (filters.startDate) {
@@ -68,12 +71,13 @@ export class RecordService {
     return constraints;
   }
 
-  getRecords(): Observable<CustomerVisitRecord[]> {
-    const q = query(collection(this.firestore, this.collectionName), orderBy('date', 'desc'));
+  getRecords(filters: RecordFilter): Observable<CustomerVisitRecord[]> {
+    const queryConstraints = this.buildConstraints(filters);
+    const q = query(collection(this.firestore, this.collectionName), ...queryConstraints);
     return collectionData(q, { idField: 'id' }) as Observable<CustomerVisitRecord[]>;
   }
 
-  getFilteredRecords(
+  getFilteredPaginatedRecords(
     filters: RecordFilter,
     lastVisible?: QueryDocumentSnapshot<DocumentData> | null,
   ): Observable<RecordsResult> {

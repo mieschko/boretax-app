@@ -9,12 +9,21 @@
 
   <div class="filter-section" [formGroup]="filterForm">
     <div class="filter-group">
-      <label for="filterFullName">Klient</label>
+      <label for="filterFirstName">Imię</label>
       <input 
-        id="filterFullName" 
+        id="filterFirstName" 
         type="text" 
-        formControlName="fullName" 
-        placeholder="Filtruj po imieniu/nazwisku" />
+        formControlName="firstName" 
+        placeholder="Filtruj po imieniu" />
+    </div>
+
+    <div class="filter-group">
+      <label for="filterLastName">Nazwisko</label>
+      <input 
+        id="filterLastName" 
+        type="text" 
+        formControlName="lastName" 
+        placeholder="Filtruj po nazwisku" />
     </div>
 
     <div class="filter-group">
@@ -78,7 +87,7 @@
           </td>
           <td>
             <div class="client-info">
-              <span class="full-name">{{ record.fullName }}</span>
+              <span class="full-name">{{ record.firstName }} {{ record.lastName }}</span>
               @if (record.company) {
                 <span class="company-name">{{ record.company }}</span>
               }

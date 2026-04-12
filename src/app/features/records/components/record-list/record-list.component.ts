@@ -13,15 +13,17 @@ import { RecordService } from '../../services/record.service';
 import { ExcelService } from '../../../../core/services/excel.service';
 import { LoginService } from '../../../../auth/services/login.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DateRangePreset, CustomerVisitRecord, RecordFilter } from '../../interfaces/record.interface';
-import { DocumentType } from '../../enums/document-type.enum';
-import { PaymentMethod } from '../../enums/payment-method.enum';
-import { Currency } from '../../enums/currency.enum';
+import {
+  CustomerVisitRecord,
+  DateRangePreset,
+  RecordFilter,
+} from '../../interfaces/record.interface';
 import { RecordFormComponent } from '../record-form/record-form.component';
 import {
   BehaviorSubject,
   debounceTime,
   distinctUntilChanged,
+  firstValueFrom,
   startWith,
   Subject,
   switchMap,
@@ -38,7 +40,7 @@ import {
   startOfTheDay,
 } from '../../utils/date-range.util';
 import isEqual from 'lodash/isEqual';
-import uniqBy from 'lodash/uniqBy'
+import uniqBy from 'lodash/uniqBy';
 
 @Component({
   selector: 'app-record-list',
@@ -68,7 +70,7 @@ export class RecordListComponent implements OnInit {
   pageChunks = signal<CustomerVisitRecord[][]>([]);
 
   records = computed(() => {
-   return uniqBy(this.pageChunks().flat(), 'id');
+    return uniqBy(this.pageChunks().flat(), 'id');
   });
   hasMore = signal(true);
   loading = signal(false);
@@ -81,7 +83,8 @@ export class RecordListComponent implements OnInit {
   ];
 
   filterForm = new FormGroup({
-    fullName: new FormControl('', { nonNullable: true }),
+    firstName: new FormControl('', { nonNullable: true }),
+    lastName: new FormControl('', { nonNullable: true }),
     company: new FormControl('', { nonNullable: true }),
     datePreset: new FormControl<DateRangePreset>('all', { nonNullable: true }),
     customDateRange: new FormControl<(Date | null)[] | null>(null),
@@ -89,7 +92,8 @@ export class RecordListComponent implements OnInit {
 
   resetFilters() {
     this.filterForm.reset({
-      fullName: '',
+      firstName: '',
+      lastName: '',
       company: '',
       datePreset: 'all',
       customDateRange: null,
@@ -97,7 +101,8 @@ export class RecordListComponent implements OnInit {
   }
 
   filters$: BehaviorSubject<RecordFilter> = new BehaviorSubject<RecordFilter>({
-    fullName: '',
+    firstName: '',
+    lastName: '',
     company: '',
     startDate: undefined,
     endDate: undefined,
@@ -113,7 +118,7 @@ export class RecordListComponent implements OnInit {
           this.lastVisibleDoc = null;
         }),
         switchMap((filters: RecordFilter) => {
-          return this.recordService.getFilteredRecords(filters);
+          return this.recordService.getFilteredPaginatedRecords(filters);
         }),
         tap((records) => {
           this.pageChunks.update((chunks) => {
@@ -134,7 +139,7 @@ export class RecordListComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((values) => {
-        const { fullName, company, datePreset, customDateRange } = values;
+        const { firstName, lastName, company, datePreset, customDateRange } = values;
 
         let startDate: string | undefined = undefined;
         let endDate: string | undefined = undefined;
@@ -162,7 +167,8 @@ export class RecordListComponent implements OnInit {
         }
 
         this.filters$.next({
-          fullName,
+          firstName,
+          lastName,
           company,
           startDate,
           endDate,
@@ -180,7 +186,7 @@ export class RecordListComponent implements OnInit {
 
     this.loading.set(true);
     this.recordService
-      .getFilteredRecords(currentFilters, this.lastVisibleDoc)
+      .getFilteredPaginatedRecords(currentFilters, this.lastVisibleDoc)
       .pipe(takeUntil(this.cancelLoadMore$), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (result) => {
@@ -189,7 +195,6 @@ export class RecordListComponent implements OnInit {
             next[pageIndex] = result.data;
             return next;
           });
-          // this.records.update((current) => [...current, ...result.data]);
           this.lastVisibleDoc = result.lastVisible;
           this.hasMore.set(!!result.lastVisible);
           this.loading.set(false);
@@ -201,17 +206,16 @@ export class RecordListComponent implements OnInit {
       });
   }
 
-
-
   user = this.loginService.user;
   isAdmin = computed(() => this.user()?.role === 'admin');
 
   isFormOpen = signal(false);
   selectedRecord = signal<CustomerVisitRecord | null>(null);
 
-  exportToExcel() {
-    alert('Implement exprot to excel');
-    // this.excelService.exportRecordsToExcel(this.filteredRecords(), 'lista-rekordow.xlsx');
+  async exportToExcel() {
+    const filters = this.filters$.getValue();
+    const records = await firstValueFrom(this.recordService.getRecords(filters))
+    this.excelService.exportRecordsToExcel(records, 'lista-rekordow.xlsx');
   }
 
   onAdd() {
@@ -243,7 +247,11 @@ export class RecordListComponent implements OnInit {
       editedRecord.edited = {
         by: this.user()?.email ?? 'unknown',
         at: new Date().toISOString(),
-      }
+      };
+      editedRecord._firstName = editedRecord.firstName.trim().toLowerCase();
+      editedRecord._lastName = editedRecord.lastName.trim().toLowerCase();
+      editedRecord._company = editedRecord.company?.trim().toLowerCase();
+
       this.recordService.updateRecord(recordData as CustomerVisitRecord).subscribe((next) => {
         this.closeForm();
       });
@@ -252,7 +260,10 @@ export class RecordListComponent implements OnInit {
       newRecord.created = {
         by: this.user()?.email ?? 'unknown',
         at: new Date().toISOString(),
-      }
+      };
+      newRecord._firstName = newRecord.firstName.trim().toLowerCase();
+      newRecord._lastName = newRecord.lastName.trim().toLowerCase();
+      newRecord._company = newRecord.company?.trim().toLowerCase();
       this.recordService.addRecord(newRecord as Omit<CustomerVisitRecord, 'id'>).subscribe((id) => {
         this.closeForm();
       });
