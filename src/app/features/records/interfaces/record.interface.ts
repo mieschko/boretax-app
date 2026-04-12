@@ -20,9 +20,9 @@ export interface Record {
 export type DateRangePreset = 'current-month' | 'last-month' | 'custom' | 'all';
 
 export interface RecordFilter {
-  fullName: string;
-  company: string;
-  datePreset: DateRangePreset;
+  fullName?: string;
+  company?: string;
+  datePreset?: DateRangePreset;
   startDate?: string;
   endDate?: string;
 }

@@ -68,7 +68,7 @@
       </tr>
     </thead>
     <tbody>
-      @for (record of filteredRecords(); track record.id) {
+      @for (record of records(); track record.id) {
         <tr>
           <td class="date-cell">
             <div class="date-container">
@@ -122,7 +122,7 @@
 
   @if (hasMore()) {
     <div class="load-more-container">
-      <button class="load-more-btn" [disabled]="loading()" (click)="loadMore()">
+      <button class="load-more-btn" [disabled]="loading()" (click)="loadMoreRecords()">
         {{ loading() ? 'Ładowanie...' : 'Pokaż więcej' }}
       </button>
     </div>
