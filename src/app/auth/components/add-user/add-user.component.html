@@ -1,66 +1,106 @@
-<div class="signup-container">
-  <h2>Dodaj użytkownika</h2>
-  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+<section class="card add-user" aria-labelledby="add-user-title">
+  <h1 id="add-user-title">Dodaj użytkownika</h1>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
     <div class="form-row">
-      <div class="form-field">
-        <label for="name">Imię</label>
-        <input id="name" type="text" formControlName="name" placeholder="Imię" />
-        @if (form.nameControl.touched && form.nameControl.invalid) {
-          <div class="error">
-            @if (form.nameControl.errors?.['required']) { <span>Wymagane</span> }
+      <div class="field">
+        <label class="field-label" for="name">Imię</label>
+        <input
+          id="name"
+          class="input"
+          type="text"
+          formControlName="name"
+          autocomplete="off"
+          [attr.aria-invalid]="showError(form.nameControl)"
+          [attr.aria-describedby]="showError(form.nameControl) ? 'name-error' : null" />
+        @if (showError(form.nameControl)) {
+          <div class="field-error" id="name-error">
+            @if (form.nameControl.errors?.['required']) { <span>Podaj imię.</span> }
+            @if (form.nameControl.errors?.['minlength']) { <span>Imię musi mieć co najmniej 2 znaki.</span> }
           </div>
         }
       </div>
 
-      <div class="form-field">
-        <label for="lastName">Nazwisko</label>
-        <input id="lastName" type="text" formControlName="lastName" placeholder="Nazwisko" />
-        @if (form.lastNameControl.touched && form.lastNameControl.invalid) {
-          <div class="error">
-            @if (form.lastNameControl.errors?.['required']) { <span>Wymagane</span> }
+      <div class="field">
+        <label class="field-label" for="lastName">Nazwisko</label>
+        <input
+          id="lastName"
+          class="input"
+          type="text"
+          formControlName="lastName"
+          autocomplete="off"
+          [attr.aria-invalid]="showError(form.lastNameControl)"
+          [attr.aria-describedby]="showError(form.lastNameControl) ? 'lastName-error' : null" />
+        @if (showError(form.lastNameControl)) {
+          <div class="field-error" id="lastName-error">
+            @if (form.lastNameControl.errors?.['required']) { <span>Podaj nazwisko.</span> }
+            @if (form.lastNameControl.errors?.['minlength']) { <span>Nazwisko musi mieć co najmniej 2 znaki.</span> }
           </div>
         }
       </div>
     </div>
 
-    <div class="form-field">
-      <label for="email">Email</label>
-      <input id="email" type="email" formControlName="email" placeholder="Email" />
-      @if (form.emailControl.touched && form.emailControl.invalid) {
-        <div class="error">
-          @if (form.emailControl.errors?.['required']) { <span>Wymagane</span> }
-          @if (form.emailControl.errors?.['email']) { <span>Błędny format</span> }
+    <div class="field">
+      <label class="field-label" for="email">Email</label>
+      <input
+        id="email"
+        class="input"
+        type="email"
+        formControlName="email"
+        autocomplete="off"
+        [attr.aria-invalid]="showError(form.emailControl)"
+        [attr.aria-describedby]="showError(form.emailControl) ? 'email-error' : null" />
+      @if (showError(form.emailControl)) {
+        <div class="field-error" id="email-error">
+          @if (form.emailControl.errors?.['required']) { <span>Podaj adres email.</span> }
+          @if (form.emailControl.errors?.['email']) { <span>Adres email ma niepoprawny format.</span> }
         </div>
       }
     </div>
 
-    <div class="form-field">
-      <label for="password">Hasło</label>
-      <input id="password" type="password" formControlName="password" placeholder="Hasło" />
-      @if (form.passwordControl.touched && form.passwordControl.invalid) {
-        <div class="error">
-          @if (form.passwordControl.errors?.['required']) { <span>Wymagane</span> }
-          @if (form.passwordControl.errors?.['minlength']) { <span>Min. 6 znaków</span> }
+    <div class="field">
+      <label class="field-label" for="password">Hasło</label>
+      <input
+        id="password"
+        class="input"
+        type="password"
+        formControlName="password"
+        autocomplete="new-password"
+        [attr.aria-invalid]="showError(form.passwordControl)"
+        [attr.aria-describedby]="showError(form.passwordControl) ? 'password-hint password-error' : 'password-hint'" />
+      <span class="field-hint" id="password-hint">Co najmniej 6 znaków.</span>
+      @if (showError(form.passwordControl)) {
+        <div class="field-error" id="password-error">
+          @if (form.passwordControl.errors?.['required']) { <span>Podaj hasło.</span> }
+          @if (form.passwordControl.errors?.['minlength']) { <span>Hasło jest za krótkie.</span> }
         </div>
       }
     </div>
 
-    <div class="form-field">
-      <label for="role">Rola</label>
-      <p-select id="role" formControlName="role" [options]="roles" optionLabel="label" optionValue="value" placeholder="Wybierz rolę"></p-select>
-    </div>
-
-    <div class="form-actions">
-      <button type="button" class="btn-cancel" (click)="onCancel()">Anuluj</button>
-      <button type="submit" [disabled]="form.invalid || loading">
-        {{ loading ? 'Dodawanie...' : 'Dodaj użytkownika' }}
-      </button>
+    <div class="field">
+      <label class="field-label" id="role-label" for="role">Rola</label>
+      <p-select
+        inputId="role"
+        ariaLabelledBy="role-label"
+        formControlName="role"
+        [options]="roles"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Wybierz rolę" />
     </div>
 
     @if (errorMessage()) {
-      <div class="error-general">
-        {{ errorMessage() }}
-      </div>
+      <p class="form-alert" role="alert">
+        <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+        <span>{{ errorMessage() }}</span>
+      </p>
     }
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-secondary" (click)="onCancel()">Anuluj</button>
+      <button type="submit" class="btn btn-primary" [disabled]="loading()">
+        {{ loading() ? 'Dodawanie…' : 'Dodaj użytkownika' }}
+      </button>
+    </div>
   </form>
-</div>
+</section>

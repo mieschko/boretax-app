@@ -1,2 +1,9 @@
 <app-header />
-<router-outlet />
+<main id="main-content">
+  <router-outlet />
+</main>
+<!-- Loaded after start-up, so the toast and confirm dialog code stays out of the initial bundle. -->
+@defer (on idle) {
+  <p-toast position="top-right" />
+  <p-confirmDialog [style]="{ width: 'min(28rem, calc(100vw - 2rem))' }" />
+}

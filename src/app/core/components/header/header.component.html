@@ -1,16 +1,25 @@
 @if (user(); as u) {
   <header class="app-header">
-    <div class="header-left">
-      <span class="user-name">{{ u.displayName || u.email }}</span>
-    </div>
-
-    <div class="header-center">
-      <span class="logo">Boretax app</span>
-    </div>
+    <a routerLink="/" class="logo">Boretax</a>
 
     <div class="header-right">
-      <button class="menu-btn" (click)="menu.toggle($event)">Menu &#9662;</button>
-      <p-menu #menu [model]="menuItems()" [popup]="true" appendTo="body"></p-menu>
+      <span class="user-name" [title]="u.displayName || u.email">{{ u.displayName || u.email }}</span>
+      <button
+        type="button"
+        class="btn btn-secondary menu-btn"
+        aria-haspopup="menu"
+        [attr.aria-expanded]="menuOpen()"
+        (click)="menu.toggle($event)">
+        Menu
+        <i class="pi pi-chevron-down" aria-hidden="true"></i>
+      </button>
+      <p-menu
+        #menu
+        [model]="menuItems()"
+        [popup]="true"
+        appendTo="body"
+        (onShow)="menuOpen.set(true)"
+        (onHide)="menuOpen.set(false)" />
     </div>
   </header>
 }

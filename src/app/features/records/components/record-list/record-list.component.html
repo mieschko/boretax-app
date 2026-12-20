@@ -1,146 +1,187 @@
-<div class="table-container">
-  <div class="header-actions">
-    <h2>Rejestr obsługi klientów</h2>
-    <div class="buttons">
-      <button class="add-btn" (click)="onAdd()">Dodaj rekord</button>
-      <button class="export-btn" (click)="exportToExcel()">Eksportuj do Excel</button>
+<section class="records-page" aria-labelledby="records-title">
+  <div class="page-header">
+    <h1 id="records-title">Rejestr obsługi klientów</h1>
+    <div class="page-actions">
+      <button type="button" class="btn btn-secondary" (click)="exportToExcel()" [disabled]="exporting()">
+        <i class="pi pi-file-excel excel-icon" aria-hidden="true"></i>
+        {{ exporting() ? 'Eksportowanie…' : 'Eksportuj do Excel' }}
+      </button>
+      <button type="button" class="btn btn-primary" (click)="onAdd($event)">
+        <i class="pi pi-plus" aria-hidden="true"></i>
+        Dodaj rekord
+      </button>
     </div>
   </div>
 
-  <div class="filter-section" [formGroup]="filterForm">
-    <div class="filter-group">
-      <label for="filterFirstName">Imię</label>
-      <input 
-        id="filterFirstName" 
-        type="text" 
-        formControlName="firstName" 
-        placeholder="Filtruj po imieniu" />
+  <form class="filter-section" [formGroup]="filterForm" role="search" aria-label="Filtry rekordów" (submit)="$event.preventDefault()">
+    <div class="field">
+      <label class="field-label" for="filterFirstName">Imię</label>
+      <input id="filterFirstName" class="input" type="text" formControlName="firstName" autocomplete="off" />
     </div>
 
-    <div class="filter-group">
-      <label for="filterLastName">Nazwisko</label>
-      <input 
-        id="filterLastName" 
-        type="text" 
-        formControlName="lastName" 
-        placeholder="Filtruj po nazwisku" />
+    <div class="field">
+      <label class="field-label" for="filterLastName">Nazwisko</label>
+      <input id="filterLastName" class="input" type="text" formControlName="lastName" autocomplete="off" />
     </div>
 
-    <div class="filter-group">
-      <label for="filterCompany">Firma</label>
-      <input 
-        id="filterCompany" 
-        type="text" 
-        formControlName="company" 
-        placeholder="Filtruj po firmie" />
+    <div class="field">
+      <label class="field-label" for="filterCompany">Firma</label>
+      <input id="filterCompany" class="input" type="text" formControlName="company" autocomplete="off" />
     </div>
 
-    <div class="filter-group date-filter">
-      <label>Zakres dat</label>
+    <div class="field date-filter">
+      <label class="field-label" id="filterDatePreset-label" for="filterDatePreset">Zakres dat</label>
       <div class="date-controls">
-        <p-select 
-          formControlName="datePreset" 
-          [options]="datePresets" 
-          optionLabel="label" 
-          optionValue="value" 
-          placeholder="Wybierz zakres">
-        </p-select>
+        <p-select
+          inputId="filterDatePreset"
+          ariaLabelledBy="filterDatePreset-label"
+          formControlName="datePreset"
+          [options]="datePresets"
+          optionLabel="label"
+          optionValue="value"
+          appendTo="body" />
 
-        @if (filterForm.get('datePreset')?.value === 'custom') {
-          <div class="custom-range">
-            <p-datePicker 
-              formControlName="customDateRange" 
-              selectionMode="range" 
-              [readonlyInput]="true"
-              placeholder="Wybierz zakres dat"
-              dateFormat="yy-mm-dd"
-              appendTo="body" />
-          </div>
+        @if (filterForm.controls.datePreset.value === 'custom') {
+          <p-datePicker
+            formControlName="customDateRange"
+            selectionMode="range"
+            [readonlyInput]="true"
+            ariaLabel="Własny zakres dat"
+            placeholder="Wybierz daty od–do"
+            dateFormat="yy-mm-dd"
+            appendTo="body" />
         }
       </div>
     </div>
 
-    <div class="filter-group reset-group">
-      <button type="button" class="reset-btn" (click)="resetFilters()">Resetuj filtry</button>
+    <div class="filter-reset">
+      <button type="button" class="btn btn-secondary" (click)="resetFilters()" [disabled]="!hasActiveFilters()">
+        Wyczyść filtry
+      </button>
     </div>
+  </form>
+
+  <div class="table-card">
+    <div class="table-scroll" tabindex="0" role="region" aria-labelledby="records-title">
+      <table class="records-table" [attr.aria-busy]="initialLoading()">
+        <caption class="sr-only">Rekordy obsługi klientów, od najnowszych</caption>
+        <thead>
+          <tr>
+            <th scope="col">Data</th>
+            <th scope="col">Klient / Firma</th>
+            <th scope="col">Dokumenty</th>
+            <th scope="col">Co zrobiono</th>
+            <th scope="col">Płatność</th>
+            <th scope="col" class="actions-header"><span class="sr-only">Akcje</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (initialLoading() && !loadError()) {
+            @for (row of skeletonRows; track row) {
+              <tr class="skeleton-row" aria-hidden="true">
+                <td><span class="skeleton w-60"></span></td>
+                <td><span class="skeleton w-140"></span></td>
+                <td><span class="skeleton w-100"></span></td>
+                <td><span class="skeleton w-160"></span></td>
+                <td><span class="skeleton w-80"></span></td>
+                <td></td>
+              </tr>
+            }
+          } @else if (!loadError()) {
+            @for (record of records(); track record.id) {
+              <tr>
+                <td class="date-cell tabular">
+                  <span class="date">{{ record.date | date: 'yyyy-MM-dd' }}</span>
+                  <span class="time">{{ record.date | date: 'HH:mm' }}</span>
+                </td>
+                <td class="client-cell">
+                  <span class="full-name">{{ record.firstName }} {{ record.lastName }}</span>
+                  @if (record.company) {
+                    <span class="company-name">{{ record.company }}</span>
+                  }
+                </td>
+                <td class="documents-cell">
+                  @if (record.documents.length) {
+                    <ul class="documents-tags" [attr.aria-label]="'Dokumenty: ' + record.documents.length">
+                      @for (doc of record.documents; track doc) {
+                        <li class="doc-tag">{{ doc }}</li>
+                      }
+                    </ul>
+                  } @else {
+                    <span class="empty-value">Brak</span>
+                  }
+                </td>
+                <td class="what-done-cell">
+                  @if (record.whatDone) {
+                    <span class="truncate-text" [title]="record.whatDone">{{ record.whatDone }}</span>
+                  } @else {
+                    <span class="empty-value">Brak opisu</span>
+                  }
+                </td>
+                <td class="payment-cell">
+                  <span class="payment-amount tabular">{{
+                    record.payment.amount | currency: record.payment.currency : 'symbol' : '1.2-2'
+                  }}</span>
+                  <span class="payment-method">{{ record.payment.method }}</span>
+                </td>
+                <td class="actions-cell">
+                  <button
+                    type="button"
+                    class="btn-icon"
+                    aria-haspopup="menu"
+                    [attr.aria-label]="'Akcje dla rekordu: ' + record.firstName + ' ' + record.lastName"
+                    (click)="openRowMenu($event, record)">
+                    <i class="pi pi-ellipsis-v" aria-hidden="true"></i>
+                  </button>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- States sit outside the scrolling table, so they stay readable on narrow screens. -->
+    @if (loadError()) {
+      <div class="state" role="alert">
+        <p class="state-title">Nie udało się pobrać rekordów</p>
+        <p class="state-text">Sprawdź połączenie z internetem i spróbuj ponownie.</p>
+        <button type="button" class="btn btn-secondary" (click)="retry()">Spróbuj ponownie</button>
+      </div>
+    } @else if (!initialLoading() && !records().length) {
+      <div class="state" role="status">
+        @if (hasActiveFilters()) {
+          <p class="state-title">Brak rekordów dla wybranych filtrów</p>
+          <p class="state-text">Zmień filtry albo wyczyść je, aby zobaczyć wszystkie rekordy.</p>
+          <button type="button" class="btn btn-secondary" (click)="resetFilters()">Wyczyść filtry</button>
+        } @else {
+          <p class="state-title">Brak rekordów</p>
+          <p class="state-text">Dodaj pierwszy rekord obsługi klienta.</p>
+          <button type="button" class="btn btn-primary" (click)="onAdd($event)">
+            <i class="pi pi-plus" aria-hidden="true"></i>
+            Dodaj rekord
+          </button>
+        }
+      </div>
+    }
   </div>
 
-  <table class="records-table">
-    <thead>
-      <tr>
-        <th>Data</th>
-        <th>Klient / Firma</th>
-        <th>Dokumenty</th>
-        <th>Co zrobiono</th>
-        <th>Płatność</th>
-        <th class="actions-header">Akcje</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (record of records(); track record.id) {
-        <tr>
-          <td class="date-cell">
-            <div class="date-container">
-              <span class="time">{{ record.date | date: 'HH:mm' }}</span>
-              <span class="date">{{ record.date | date: 'yyyy-MM-dd' }}</span>
-            </div>
-          </td>
-          <td>
-            <div class="client-info">
-              <span class="full-name">{{ record.firstName }} {{ record.lastName }}</span>
-              @if (record.company) {
-                <span class="company-name">{{ record.company }}</span>
-              }
-            </div>
-          </td>
-          <td class="documents-tags-cell">
-            <div class="documents-tags" [title]="record.documents.join(', ')">
-              @for (doc of record.documents; track doc) {
-                <span class="doc-tag">{{ doc }}</span>
-              }
-            </div>
-          </td>
-          <td class="what-done-cell" [title]="record.whatDone">
-            <span class="truncate-text">{{ record.whatDone }}</span>
-          </td>
-          <td>
-            <div class="payment-info">
-              <span class="payment-amount">{{ record.payment.amount | currency: record.payment.currency : 'symbol' : '1.2-2' }}</span>
-              <span class="payment-method tag">{{ record.payment.method }}</span>
-            </div>
-          </td>
-          <td class="actions-cell">
-            <div class="dropdown">
-              <button class="dropdown-btn">⋮</button>
-              <div class="dropdown-content">
-                <button (click)="onEdit(record.id)">Edytuj</button>
-                @if (isAdmin()) {
-                  <button (click)="onDelete(record.id)" class="delete-btn">Usuń</button>
-                }
-              </div>
-            </div>
-          </td>
-        </tr>
-      } @empty {
-        <tr>
-          <td colspan="6" class="empty-state">Brak rekordów do wyświetlenia.</td>
-        </tr>
-      }
-    </tbody>
-  </table>
-
-  @if (hasMore()) {
-    <div class="load-more-container">
-      <button class="load-more-btn" [disabled]="loading()" (click)="loadMoreRecords()">
-        {{ loading() ? 'Ładowanie...' : 'Pokaż więcej' }}
+  @if (hasMore() && !initialLoading() && !loadError() && records().length) {
+    <div class="load-more">
+      <button type="button" class="btn btn-secondary" [disabled]="loading()" (click)="loadMoreRecords()">
+        {{ loading() ? 'Ładowanie…' : 'Pokaż więcej' }}
       </button>
     </div>
   }
-</div>
+</section>
+
+<p-menu #rowMenu [model]="rowMenuItems()" [popup]="true" appendTo="body" />
 
 @if (isFormOpen()) {
-  <app-record-form 
-    [record]="selectedRecord()" 
-    (save)="onSave($event)" 
+  <app-record-form
+    [record]="selectedRecord()"
+    [saving]="saving()"
+    [errorMessage]="saveError()"
+    (save)="onSave($event)"
     (cancel)="closeForm()" />
 }

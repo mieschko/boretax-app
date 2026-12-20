@@ -1,27 +1,412 @@
-/* You can add global styles to this file, and also import other style files */
-html, body {
-  width: 100%;
-  height: 100vh;
+/* ==========================================================================
+   Boretax: global styles
+   Design tokens, base typography, shared buttons, form controls and focus.
+   Component styles use these tokens instead of hard-coded values.
+   ========================================================================== */
+
+@import 'primeicons/primeicons.css';
+
+/* IBM Plex Sans: variable font, one file per subset serves weights 400-600. */
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('./assets/fonts/ibm-plex-sans-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
+    U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('./assets/fonts/ibm-plex-sans-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  /* Typography */
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --text-xs: 0.75rem; /* metadata, table headers */
+  --text-sm: 0.875rem; /* labels, dense table text, helper text */
+  --text-base: 1rem; /* body, inputs, buttons */
+  --text-lg: 1.25rem; /* card and dialog titles */
+  --text-xl: 1.5rem; /* page titles (h1) */
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+
+  /* Neutral surfaces (slate) */
+  --surface-0: #ffffff; /* content: cards, table, dialogs */
+  --surface-1: #f8fafc; /* second layer: header, filter panel, table head */
+  --surface-2: #f1f5f9; /* hover on neutral surfaces */
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1; /* input borders */
+  --border-hover: #94a3b8;
+
+  /* Text */
+  --text: #1e293b; /* 14.6:1 on white */
+  --text-muted: #475569; /* 7.6:1 on white */
+  --text-subtle: #64748b; /* 4.8:1 on white, 4.6:1 on surface-1 */
+
+  /* Action (blue, matches the PrimeNG primary) */
+  --primary: #2563eb; /* white text 5.2:1 */
+  --primary-hover: #1d4ed8;
+  --primary-active: #1e40af;
+  --primary-soft: #eff6ff;
+  --primary-soft-text: #1d4ed8; /* 6.4:1 on primary-soft */
+  --focus-ring: #2563eb;
+
+  /* Status */
+  --success: #15803d; /* 5.0:1 on white */
+  --danger: #b91c1c; /* 6.5:1 on white */
+  --danger-hover: #991b1b;
+  --danger-soft: #fef2f2;
+  --disabled-bg: #e2e8f0;
+  --disabled-text: #64748b;
+
+  /* Shape and depth */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 20px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.1);
+
+  /* Controls */
+  --control-height: 2.5rem; /* 40px */
+  --transition: 150ms ease-out;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
   margin: 0;
   padding: 0;
 }
 
-/* PrimeNG Select centering value */
-.p-select {
-  .p-select-label {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
+body {
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--text);
+  background: var(--surface-0);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: var(--leading-tight);
+  font-weight: 600;
+  color: var(--text);
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--text-xl);
+}
+
+h2 {
+  font-size: var(--text-lg);
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Form controls inherit the app font (browsers default them to the system font). */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+::selection {
+  background: #bfdbfe;
+  color: var(--text);
+}
+
+/* Visible keyboard focus everywhere. Mouse clicks do not show the ring. */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Tabular figures for dates, amounts and counters. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Visually hidden text for screen readers. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Buttons
+   -------------------------------------------------------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: var(--control-height);
+  padding: 0.5rem 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--transition),
+    border-color var(--transition),
+    color var(--transition);
+
+  .pi {
+    font-size: var(--text-sm);
+  }
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    cursor: not-allowed;
   }
 }
 
-/* Ujednolicenie czcionki w komponentach dropdown/list PrimeNG */
-.p-select-label, 
-.p-select-option, 
-.p-menuitem-link, 
-.p-datepicker-header, 
-.p-datepicker-calendar td > span {
-  font-family: inherit;
-  font-size: 14px;
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+  }
+
+  &:active:not(:disabled) {
+    background: var(--primary-active);
+    border-color: var(--primary-active);
+  }
+
+  &:disabled {
+    background: var(--disabled-bg);
+    border-color: var(--disabled-bg);
+    color: var(--disabled-text);
+  }
+}
+
+.btn-secondary {
+  background: var(--surface-0);
+  border-color: var(--border-strong);
+  color: var(--text);
+
+  &:hover:not(:disabled) {
+    background: var(--surface-2);
+    border-color: var(--border-hover);
+  }
+
+  &:active:not(:disabled) {
+    background: var(--border);
+  }
+
+  &:disabled {
+    color: var(--disabled-text);
+    background: var(--surface-1);
+  }
+}
+
+.btn-danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    background: var(--danger-hover);
+    border-color: var(--danger-hover);
+  }
+}
+
+.btn-block {
+  width: 100%;
+}
+
+/* Icon-only button (row actions). 40x40 target. */
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background-color var(--transition);
+
+  &:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Form fields (native inputs; PrimeNG controls take the same values from the theme)
+   -------------------------------------------------------------------------- */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.field-label {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text);
+}
+
+.field-optional {
+  font-weight: 400;
+  color: var(--text-subtle);
+}
+
+.input {
+  width: 100%;
+  min-height: var(--control-height);
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-0);
+  font-size: var(--text-base);
+  color: var(--text);
+  transition:
+    border-color var(--transition),
+    box-shadow var(--transition);
+
+  &::placeholder {
+    color: var(--text-subtle);
+    opacity: 1;
+  }
+
+  &:hover {
+    border-color: var(--border-hover);
+  }
+
+  &:focus {
+    border-color: var(--primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 1px;
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--danger);
+  }
+}
+
+textarea.input {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+.field-error {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--text-sm);
+  color: var(--danger);
+}
+
+.field-hint {
+  font-size: var(--text-xs);
+  color: var(--text-subtle);
+}
+
+/* General form error (whole form). */
+.form-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #fecaca;
+  border-radius: var(--radius-md);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: var(--text-sm);
+
+  .pi {
+    margin-top: 0.15rem;
+  }
+}
+
+/* Card used by the login, add-user and guest pages. */
+.card {
+  width: min(100% - 2rem, 26rem);
+  margin: 3rem auto;
+  padding: 2rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface-0);
+  box-shadow: var(--shadow-sm);
+
+  @media (max-width: 480px) {
+    margin-block: 1.5rem;
+    padding: 1.5rem 1.25rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   PrimeNG adjustments
+   -------------------------------------------------------------------------- */
+
+.p-select,
+.p-datepicker {
+  width: 100%;
+}
+
+.p-select {
+  min-height: var(--control-height);
+  align-items: center;
+}
+
+.p-menu .p-menu-item-label,
+.p-select-label,
+.p-select-option {
+  font-size: var(--text-sm);
+}
+
+/* Destructive item in PrimeNG menus. */
+.p-menu .menu-item-danger .p-menu-item-label,
+.p-menu .menu-item-danger .p-menu-item-icon {
+  color: var(--danger);
 }

@@ -1,46 +1,17 @@
-.login-container {
-  max-width: 400px;
-  margin: 50px auto;
-  padding: 20px;
-  border: 1px solid #ccc;
-  border-radius: 8px;
+h1 {
+  margin-bottom: 1.5rem;
 }
-.form-field {
-  margin-bottom: 15px;
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
 }
-label {
-  display: block;
-  margin-bottom: 5px;
+
+.form-alert {
+  margin: 0;
 }
-input {
-  width: 100%;
-  padding: 8px;
-  box-sizing: border-box;
-}
-.error {
-  color: red;
-  font-size: 12px;
-  margin-top: 5px;
-}
-.error-general {
-  color: red;
-  margin-top: 15px;
-  text-align: center;
-}
-button {
-  width: 100%;
-  padding: 10px;
-  background-color: #007bff;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-}
-button:disabled {
-  background-color: #ccc;
-}
-.signup-link {
-  margin-top: 15px;
-  text-align: center;
-  font-size: 14px;
+
+.btn-block {
+  margin-top: 0.25rem;
 }

@@ -1,0 +1,29 @@
+/**
+ * Maps Firebase Auth error codes to Polish messages that say what failed and what to do next.
+ */
+export function authErrorMessage(code: string | undefined, context: 'login' | 'add-user'): string {
+  switch (code) {
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+      return 'Niepoprawny email lub hasło. Sprawdź dane i spróbuj ponownie.';
+    case 'auth/invalid-email':
+      return 'Adres email ma niepoprawny format.';
+    case 'auth/user-disabled':
+      return 'To konto jest zablokowane. Skontaktuj się z administratorem.';
+    case 'auth/too-many-requests':
+      return 'Za dużo nieudanych prób. Odczekaj kilka minut i spróbuj ponownie.';
+    case 'auth/network-request-failed':
+      return 'Brak połączenia z internetem. Sprawdź połączenie i spróbuj ponownie.';
+    case 'auth/email-already-in-use':
+      return 'Konto z tym adresem email już istnieje.';
+    case 'auth/weak-password':
+      return 'Hasło jest za słabe. Użyj co najmniej 6 znaków.';
+    case 'permission-denied':
+      return 'Nie masz uprawnień do tej operacji.';
+    default:
+      return context === 'login'
+        ? 'Nie udało się zalogować. Spróbuj ponownie za chwilę.'
+        : 'Nie udało się dodać użytkownika. Spróbuj ponownie za chwilę.';
+  }
+}

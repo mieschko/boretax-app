@@ -1,13 +1,13 @@
-import { ChangeDetectionStrategy, Component, inject, computed } from '@angular/core';
-import { Router } from '@angular/router';
+import { ChangeDetectionStrategy, Component, inject, computed, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { LoginService } from '../../../auth/services/login.service';
 import { Menu } from 'primeng/menu';
-import { MenuItem } from 'primeng/api';
+import { MenuItem, MessageService } from 'primeng/api';
 
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [Menu],
+  imports: [Menu, RouterLink],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -15,33 +15,41 @@ import { MenuItem } from 'primeng/api';
 export class HeaderComponent {
   private loginService = inject(LoginService);
   private router = inject(Router);
+  private messageService = inject(MessageService);
 
   user = this.loginService.user;
   isAdmin = computed(() => this.user()?.role === 'admin');
+  menuOpen = signal(false);
 
   menuItems = computed<MenuItem[]>(() => {
     const items: MenuItem[] = [];
-    
+
     if (this.isAdmin()) {
       items.push({
         label: 'Dodaj użytkownika',
         icon: 'pi pi-user-plus',
-        command: () => this.router.navigate(['/add-user'])
+        command: () => this.router.navigate(['/add-user']),
       });
     }
 
     items.push({
       label: 'Wyloguj',
       icon: 'pi pi-sign-out',
-      command: () => this.logout()
+      command: () => this.logout(),
     });
 
     return items;
   });
 
   logout() {
-    this.loginService.logout().subscribe(() => {
-      this.router.navigate(['/login']);
+    this.loginService.logout().subscribe({
+      next: () => this.router.navigate(['/login']),
+      error: () =>
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Nie udało się wylogować',
+          detail: 'Sprawdź połączenie z internetem i spróbuj ponownie.',
+        }),
     });
   }
 }

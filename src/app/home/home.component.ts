@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { AsyncPipe } from '@angular/common';
 import { LoginService } from '../auth/services/login.service';
 import { RecordListComponent } from '../features/records/components/record-list/record-list.component';
 
@@ -9,51 +8,40 @@ import { RecordListComponent } from '../features/records/components/record-list/
   standalone: true,
   imports: [RouterLink, RecordListComponent],
   template: `
-    <div class="home-container">
-      @if (user()) {
-        <app-record-list />
-      } @else {
-        <div class="guest-info">
-          <h1>Witaj w Boretax App</h1>
-          <p>Nie jesteś zalogowany.</p>
-          <a routerLink="/login" class="btn">Zaloguj się</a>
-        </div>
-      }
-    </div>
+    @if (user() === undefined) {
+      <p class="auth-loading" role="status">Sprawdzanie logowania…</p>
+    } @else if (user()) {
+      <app-record-list />
+    } @else {
+      <section class="card guest" aria-labelledby="guest-title">
+        <h1 id="guest-title">Witaj w Boretax App</h1>
+        <p>Nie jesteś zalogowany. Zaloguj się, aby zobaczyć rejestr obsługi klientów.</p>
+        <a routerLink="/login" class="btn btn-primary">Zaloguj się</a>
+      </section>
+    }
   `,
-  styles: [`
-    .home-container {
-      width: 100%;
-      max-width: 1200px;
-      margin: 50px auto;
-      text-align: center;
-      padding: 20px;
-    }
-    .guest-info {
-      margin-top: 20px;
-      margin-bottom: 2rem;
-      border: 1px solid #eee;
-      border-radius: 12px;
-      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-      padding: 40px;
-    }
-    .btn {
-      display: inline-block;
-      padding: 10px 20px;
-      background-color: #007bff;
-      color: white;
-      text-decoration: none;
-      border-radius: 4px;
-      margin-top: 10px;
-    }
-  `],
+  styles: [
+    `
+      .guest {
+        width: min(100% - 2rem, 32rem);
+        text-align: center;
+
+        p {
+          margin: 0.75rem 0 1.5rem;
+          color: var(--text-muted);
+        }
+      }
+
+      .auth-loading {
+        margin: 3rem auto;
+        text-align: center;
+        color: var(--text-muted);
+      }
+    `,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomeComponent {
   private loginService = inject(LoginService);
   user = this.loginService.user;
-
-  logout() {
-    this.loginService.logout().subscribe();
-  }
 }
