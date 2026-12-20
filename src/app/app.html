@@ -1,2 +1,10 @@
 <app-header />
-<router-outlet />
+<main id="main-content">
+  <router-outlet />
+</main>
+<!-- The toast loads at once, so no message sent during start-up is lost. -->
+<p-toast position="top-right" />
+<!-- The confirm dialog is needed only after a user action, so it loads after start-up. -->
+@defer (on idle) {
+  <p-confirmDialog [style]="{ width: 'min(28rem, calc(100vw - 2rem))' }" />
+}

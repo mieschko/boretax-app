@@ -6,13 +6,38 @@ import {
   inject,
   OnInit,
   signal,
+  viewChild,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { CurrencyPipe, DatePipe } from '@angular/common';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import {
+  BehaviorSubject,
+  catchError,
+  combineLatest,
+  debounceTime,
+  distinctUntilChanged,
+  EMPTY,
+  firstValueFrom,
+  map,
+  Observable,
+  startWith,
+  Subject,
+  switchMap,
+  takeUntil,
+  tap,
+} from 'rxjs';
+import { QueryDocumentSnapshot } from '@angular/fire/firestore';
+import { DatePickerModule } from 'primeng/datepicker';
+import { Select } from 'primeng/select';
+import { Menu } from 'primeng/menu';
+import { ConfirmationService, MenuItem, MessageService } from 'primeng/api';
+import isEqual from 'lodash/isEqual';
+import uniqBy from 'lodash/uniqBy';
+
 import { RecordService } from '../../services/record.service';
 import { ExcelService } from '../../../../core/services/excel.service';
 import { LoginService } from '../../../../auth/services/login.service';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   CustomerVisitRecord,
   DateRangePreset,
@@ -20,38 +45,31 @@ import {
 } from '../../interfaces/record.interface';
 import { RecordFormComponent } from '../record-form/record-form.component';
 import {
-  BehaviorSubject,
-  debounceTime,
-  distinctUntilChanged,
-  firstValueFrom,
-  startWith,
-  Subject,
-  switchMap,
-  takeUntil,
-  tap,
-} from 'rxjs';
-import { DatePickerModule } from 'primeng/datepicker';
-import { Select } from 'primeng/select';
-import { QueryDocumentSnapshot } from '@angular/fire/firestore';
-import {
   endOfTheDay,
   getCurrentMonthDateRange,
   getPreviousMonthDateRange,
   startOfTheDay,
 } from '../../utils/date-range.util';
-import isEqual from 'lodash/isEqual';
-import uniqBy from 'lodash/uniqBy';
+
+const EMPTY_FILTERS = {
+  firstName: '',
+  lastName: '',
+  company: '',
+  datePreset: 'all' as DateRangePreset,
+  customDateRange: null,
+};
 
 @Component({
   selector: 'app-record-list',
   standalone: true,
   imports: [
-    CommonModule,
+    DatePipe,
+    CurrencyPipe,
     RecordFormComponent,
-    FormsModule,
     ReactiveFormsModule,
     DatePickerModule,
     Select,
+    Menu,
   ],
   templateUrl: './record-list.component.html',
   styleUrl: './record-list.component.scss',
@@ -61,25 +79,42 @@ export class RecordListComponent implements OnInit {
   private recordService = inject(RecordService);
   private excelService = inject(ExcelService);
   private loginService = inject(LoginService);
+  private messageService = inject(MessageService);
+  private confirmationService = inject(ConfirmationService);
   private destroyRef = inject(DestroyRef);
 
   private cancelLoadMore$ = new Subject<void>();
-
+  private reload$ = new BehaviorSubject<void>(undefined);
   private lastVisibleDoc: QueryDocumentSnapshot | null = null;
 
-  pageChunks = signal<CustomerVisitRecord[][]>([]);
+  /** Element that opened the form or menu. Focus returns there when it closes. */
+  private returnFocusTo: HTMLElement | null = null;
 
-  records = computed(() => {
-    return uniqBy(this.pageChunks().flat(), 'id');
-  });
-  hasMore = signal(true);
+  private rowMenu = viewChild.required<Menu>('rowMenu');
+
+  readonly skeletonRows = [1, 2, 3, 4, 5];
+
+  pageChunks = signal<CustomerVisitRecord[][]>([]);
+  records = computed(() => uniqBy(this.pageChunks().flat(), 'id'));
+  hasMore = signal(false);
   loading = signal(false);
+  initialLoading = signal(true);
+  loadError = signal(false);
+  exporting = signal(false);
+
+  user = this.loginService.user;
+  isAdmin = computed(() => this.user()?.role === 'admin');
+
+  isFormOpen = signal(false);
+  selectedRecord = signal<CustomerVisitRecord | null>(null);
+  saving = signal(false);
+  saveError = signal('');
 
   datePresets = [
     { label: 'Wszystko', value: 'all' },
     { label: 'Obecny miesiąc', value: 'current-month' },
-    { label: 'Ostatni miesiąc', value: 'last-month' },
-    { label: 'Zakres własny', value: 'custom' },
+    { label: 'Poprzedni miesiąc', value: 'last-month' },
+    { label: 'Własny zakres', value: 'custom' },
   ];
 
   filterForm = new FormGroup({
@@ -90,17 +125,43 @@ export class RecordListComponent implements OnInit {
     customDateRange: new FormControl<(Date | null)[] | null>(null),
   });
 
-  resetFilters() {
-    this.filterForm.reset({
-      firstName: '',
-      lastName: '',
-      company: '',
-      datePreset: 'all',
-      customDateRange: null,
-    });
-  }
+  private filterValues = toSignal(this.filterForm.valueChanges, {
+    initialValue: this.filterForm.getRawValue(),
+  });
 
-  filters$: BehaviorSubject<RecordFilter> = new BehaviorSubject<RecordFilter>({
+  hasActiveFilters = computed(() => {
+    const v = this.filterValues();
+    return !!(
+      v.firstName?.trim() ||
+      v.lastName?.trim() ||
+      v.company?.trim() ||
+      (v.datePreset && v.datePreset !== 'all')
+    );
+  });
+
+  /** Items of the shared row menu, built for the record whose menu is open. */
+  rowMenuRecord = signal<CustomerVisitRecord | null>(null);
+  /** Id of the record whose menu is open, for aria-expanded on its button. */
+  openMenuRecordId = signal<string | null>(null);
+  rowMenuItems = computed<MenuItem[]>(() => {
+    const record = this.rowMenuRecord();
+    if (!record) return [];
+
+    const items: MenuItem[] = [
+      { label: 'Edytuj', icon: 'pi pi-pencil', command: () => this.onEdit(record) },
+    ];
+    if (this.isAdmin()) {
+      items.push({
+        label: 'Usuń',
+        icon: 'pi pi-trash',
+        styleClass: 'menu-item-danger',
+        command: () => this.onDelete(record),
+      });
+    }
+    return items;
+  });
+
+  filters$ = new BehaviorSubject<RecordFilter>({
     firstName: '',
     lastName: '',
     company: '',
@@ -109,46 +170,50 @@ export class RecordListComponent implements OnInit {
   });
 
   ngOnInit() {
-    this.filters$
+    combineLatest([this.filters$.pipe(distinctUntilChanged(isEqual)), this.reload$])
       .pipe(
-        distinctUntilChanged(isEqual),
+        map(([filters]) => filters),
         tap(() => {
           this.pageChunks.set([]);
           this.cancelLoadMore$.next();
           this.lastVisibleDoc = null;
+          this.hasMore.set(false);
+          this.loadError.set(false);
+          this.initialLoading.set(true);
         }),
-        switchMap((filters: RecordFilter) => {
-          return this.recordService.getFilteredPaginatedRecords(filters);
-        }),
-        tap((records) => {
+        switchMap((filters: RecordFilter) =>
+          this.recordService.getFilteredPaginatedRecords(filters).pipe(
+            catchError((err) => {
+              console.error('Error loading records:', err);
+              this.initialLoading.set(false);
+              this.loadError.set(true);
+              return EMPTY;
+            }),
+          ),
+        ),
+        tap((result) => {
           this.pageChunks.update((chunks) => {
             const next = [...chunks];
-            next[0] = records.data;
+            next[0] = result.data;
             return next;
           });
-          this.lastVisibleDoc = records.lastVisible;
+          this.lastVisibleDoc = result.lastVisible;
+          this.hasMore.set(!!result.lastVisible);
+          this.initialLoading.set(false);
         }),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();
 
     this.filterForm.valueChanges
-      .pipe(
-        startWith(this.filterForm.value),
-        debounceTime(200),
-        takeUntilDestroyed(this.destroyRef),
-      )
+      .pipe(startWith(this.filterForm.value), debounceTime(200), takeUntilDestroyed(this.destroyRef))
       .subscribe((values) => {
         const { firstName, lastName, company, datePreset, customDateRange } = values;
 
         let startDate: string | undefined = undefined;
         let endDate: string | undefined = undefined;
 
-        if (
-          datePreset === 'custom' &&
-          customDateRange &&
-          customDateRange.filter(Boolean).length === 2
-        ) {
+        if (datePreset === 'custom' && customDateRange && customDateRange.filter(Boolean).length === 2) {
           const [start, end] = customDateRange;
           startDate = start ? startOfTheDay(start) : undefined;
           endDate = end ? endOfTheDay(end) : undefined;
@@ -166,22 +231,22 @@ export class RecordListComponent implements OnInit {
           endDate = currentMonth.endDate;
         }
 
-        this.filters$.next({
-          firstName,
-          lastName,
-          company,
-          startDate,
-          endDate,
-        });
+        this.filters$.next({ firstName, lastName, company, startDate, endDate });
       });
   }
 
+  resetFilters() {
+    this.filterForm.reset(EMPTY_FILTERS);
+  }
+
+  retry() {
+    this.reload$.next();
+  }
+
   loadMoreRecords() {
-    if (!this.lastVisibleDoc) return;
+    if (!this.lastVisibleDoc || this.loading() || !this.hasMore()) return;
 
     const currentFilters = this.filters$.getValue();
-    if (this.loading() || !this.hasMore()) return;
-
     const pageIndex = this.pageChunks().length;
 
     this.loading.set(true);
@@ -202,76 +267,153 @@ export class RecordListComponent implements OnInit {
         error: (err) => {
           console.error('Error loading more records:', err);
           this.loading.set(false);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Nie udało się pobrać kolejnych rekordów',
+            detail: 'Sprawdź połączenie z internetem i kliknij „Pokaż więcej” jeszcze raz.',
+          });
         },
       });
   }
 
-  user = this.loginService.user;
-  isAdmin = computed(() => this.user()?.role === 'admin');
-
-  isFormOpen = signal(false);
-  selectedRecord = signal<CustomerVisitRecord | null>(null);
-
   async exportToExcel() {
-    const filters = this.filters$.getValue();
-    const records = await firstValueFrom(this.recordService.getRecords(filters))
-    this.excelService.exportRecordsToExcel(records, 'lista-rekordow.xlsx');
+    if (this.exporting()) return;
+    this.exporting.set(true);
+    try {
+      const records = await firstValueFrom(this.recordService.getRecords(this.filters$.getValue()));
+      this.excelService.exportRecordsToExcel(records, 'lista-rekordow.xlsx');
+    } catch (err) {
+      console.error('Error exporting records:', err);
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Nie udało się wyeksportować rekordów',
+        detail: 'Sprawdź połączenie z internetem i spróbuj ponownie.',
+      });
+    } finally {
+      this.exporting.set(false);
+    }
   }
 
-  onAdd() {
+  openRowMenu(event: MouseEvent, record: CustomerVisitRecord) {
+    this.returnFocusTo = event.currentTarget as HTMLElement;
+    this.rowMenuRecord.set(record);
+    this.rowMenu().toggle(event);
+  }
+
+  onAdd(event: Event) {
+    this.returnFocusTo = event.currentTarget as HTMLElement;
     this.selectedRecord.set(null);
+    this.saveError.set('');
     this.isFormOpen.set(true);
   }
 
-  onEdit(recordId: string) {
-    const record = this.records().find((r) => r.id === recordId);
-    if (record) {
-      this.selectedRecord.set(record);
-      this.isFormOpen.set(true);
-    }
+  onEdit(record: CustomerVisitRecord) {
+    this.selectedRecord.set(record);
+    this.saveError.set('');
+    this.isFormOpen.set(true);
   }
 
-  onDelete(recordId: string) {
+  onDelete(record: CustomerVisitRecord) {
     if (!this.isAdmin()) {
-      alert('Tylko administrator może usuwać rekordy.');
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Brak uprawnień',
+        detail: 'Tylko administrator może usuwać rekordy.',
+      });
       return;
     }
-    if (confirm('Czy na pewno chcesz usunąć ten rekord?')) {
-      this.recordService.deleteRecord(recordId).subscribe(() => {});
-    }
+
+    const name = `${record.firstName} ${record.lastName}`;
+    this.confirmationService.confirm({
+      header: 'Usunąć rekord?',
+      message: `Rekord klienta ${name} zostanie usunięty na stałe. Tej operacji nie można cofnąć.`,
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Usuń rekord',
+      rejectLabel: 'Anuluj',
+      acceptButtonStyleClass: 'p-button-danger',
+      rejectButtonStyleClass: 'p-button-secondary p-button-outlined',
+      defaultFocus: 'reject',
+      accept: () => {
+        this.recordService.deleteRecord(record.id).subscribe({
+          next: () =>
+            this.messageService.add({
+              severity: 'success',
+              summary: 'Usunięto rekord',
+              detail: `Rekord klienta ${name} został usunięty.`,
+            }),
+          error: (err) => {
+            console.error('Error deleting record:', err);
+            this.messageService.add({
+              severity: 'error',
+              summary: 'Nie udało się usunąć rekordu',
+              detail: 'Rekord nadal istnieje. Sprawdź połączenie z internetem i spróbuj ponownie.',
+            });
+          },
+        });
+      },
+    });
   }
 
   onSave(recordData: CustomerVisitRecord | Omit<CustomerVisitRecord, 'id'>) {
-    if ('id' in recordData && recordData.id) {
-      const editedRecord = recordData as CustomerVisitRecord;
-      editedRecord.edited = {
-        by: this.user()?.email ?? 'unknown',
-        at: new Date().toISOString(),
-      };
-      editedRecord._firstName = editedRecord.firstName.trim().toLowerCase();
-      editedRecord._lastName = editedRecord.lastName.trim().toLowerCase();
-      editedRecord._company = editedRecord.company?.trim().toLowerCase();
+    if (this.saving()) return;
+    this.saving.set(true);
+    this.saveError.set('');
 
-      this.recordService.updateRecord(recordData as CustomerVisitRecord).subscribe((next) => {
+    const isEdit = 'id' in recordData && !!recordData.id;
+    const request$: Observable<unknown> = isEdit
+      ? this.recordService.updateRecord(this.prepareEdited(recordData as CustomerVisitRecord))
+      : this.recordService.addRecord(this.prepareNew(recordData));
+
+    request$.subscribe({
+      next: () => {
+        this.saving.set(false);
         this.closeForm();
-      });
-    } else {
-      const newRecord = recordData;
-      newRecord.created = {
-        by: this.user()?.email ?? 'unknown',
-        at: new Date().toISOString(),
-      };
-      newRecord._firstName = newRecord.firstName.trim().toLowerCase();
-      newRecord._lastName = newRecord.lastName.trim().toLowerCase();
-      newRecord._company = newRecord.company?.trim().toLowerCase();
-      this.recordService.addRecord(newRecord as Omit<CustomerVisitRecord, 'id'>).subscribe((id) => {
-        this.closeForm();
-      });
-    }
+        this.messageService.add({
+          severity: 'success',
+          summary: isEdit ? 'Zapisano zmiany' : 'Dodano rekord',
+          detail: `${recordData.firstName} ${recordData.lastName}`,
+        });
+      },
+      error: (err: { code?: string }) => {
+        console.error('Error saving record:', err);
+        this.saving.set(false);
+        this.saveError.set(
+          err?.code === 'permission-denied'
+            ? 'Nie masz uprawnień do zapisu tego rekordu.'
+            : 'Nie udało się zapisać rekordu. Twoje dane są nadal w formularzu. Sprawdź połączenie z internetem i spróbuj ponownie.',
+        );
+      },
+    });
   }
 
   closeForm() {
     this.isFormOpen.set(false);
     this.selectedRecord.set(null);
+    this.saveError.set('');
+    this.restoreFocus();
+  }
+
+  private prepareEdited(record: CustomerVisitRecord): CustomerVisitRecord {
+    record.edited = { by: this.user()?.email ?? 'unknown', at: new Date().toISOString() };
+    record._firstName = record.firstName.trim().toLowerCase();
+    record._lastName = record.lastName.trim().toLowerCase();
+    record._company = record.company?.trim().toLowerCase();
+    return record;
+  }
+
+  private prepareNew(record: Omit<CustomerVisitRecord, 'id'>): Omit<CustomerVisitRecord, 'id'> {
+    record.created = { by: this.user()?.email ?? 'unknown', at: new Date().toISOString() };
+    record._firstName = record.firstName.trim().toLowerCase();
+    record._lastName = record.lastName.trim().toLowerCase();
+    record._company = record.company?.trim().toLowerCase();
+    return record;
+  }
+
+  private restoreFocus() {
+    const target = this.returnFocusTo;
+    this.returnFocusTo = null;
+    if (target?.isConnected) {
+      setTimeout(() => target.focus());
+    }
   }
 }

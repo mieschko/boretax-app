@@ -15,7 +15,7 @@ export class RecordForm extends FormGroup {
       whatDone: new FormControl('', { validators: [Validators.maxLength(200)], nonNullable: true }),
       payment: new FormGroup({
         method: new FormControl<PaymentMethod>(PaymentMethod.CASH, { validators: [Validators.required], nonNullable: true }),
-        amount: new FormControl(0, { validators: [Validators.required], nonNullable: true }),
+        amount: new FormControl(0, { validators: [Validators.required, Validators.min(0)], nonNullable: true }),
         currency: new FormControl<Currency>(Currency.PLN, { validators: [Validators.required], nonNullable: true })
       })
     });

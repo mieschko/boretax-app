@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
+import { AbstractControl, ReactiveFormsModule } from '@angular/forms';
 import { Select } from 'primeng/select';
+import { MessageService } from 'primeng/api';
 import { Router } from '@angular/router';
 import { LoginService } from '../../services/login.service';
 import { AddUserForm } from '../../forms/add-user.form';
+import { authErrorMessage } from '../../utils/auth-error-message';
 
 @Component({
   selector: 'app-add-user',
@@ -16,36 +18,47 @@ import { AddUserForm } from '../../forms/add-user.form';
 export class AddUserComponent {
   private loginService = inject(LoginService);
   private router = inject(Router);
+  private messageService = inject(MessageService);
 
   form = new AddUserForm();
-  loading = false;
+  loading = signal(false);
   errorMessage = signal('');
 
   roles = [
     { label: 'Admin', value: 'admin' },
     { label: 'Pracownik', value: 'employee' },
-    { label: 'Do odczytu', value: 'readonly' }
+    { label: 'Do odczytu', value: 'readonly' },
   ];
 
-  onSubmit() {
-    if (this.form.valid) {
-      this.loading = true;
-      this.errorMessage.set('');
-      const { email, password, name: firstName, lastName, role } = this.form.getRawValue();
+  showError(control: AbstractControl): boolean {
+    return control.touched && control.invalid;
+  }
 
-      this.loginService.addUser(email, password, firstName, lastName, role).subscribe({
-        next: () => {
-          this.loading = false;
-          alert('Użytkownik został pomyślnie dodany.');
-          this.form.reset({ role: 'readonly' });
-        },
-        error: (err) => {
-          console.error('Error adding user:', err);
-          this.loading = false;
-          this.errorMessage.set('Błąd podczas dodawania użytkownika: ' + (err.message || 'Nieznany błąd'));
-        }
-      });
+  onSubmit() {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
     }
+
+    this.loading.set(true);
+    this.errorMessage.set('');
+    const { email, password, name: firstName, lastName, role } = this.form.getRawValue();
+
+    this.loginService.addUser(email, password, firstName, lastName, role).subscribe({
+      next: () => {
+        this.loading.set(false);
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Dodano użytkownika',
+          detail: `${firstName} ${lastName} (${email}) może się teraz zalogować.`,
+        });
+        this.form.reset({ role: 'readonly' });
+      },
+      error: (err) => {
+        this.loading.set(false);
+        this.errorMessage.set(authErrorMessage(err?.code, 'add-user'));
+      },
+    });
   }
 
   onCancel() {
