@@ -140,7 +140,9 @@ export class RecordListComponent implements OnInit {
   });
 
   /** Items of the shared row menu, built for the record whose menu is open. */
-  private rowMenuRecord = signal<CustomerVisitRecord | null>(null);
+  rowMenuRecord = signal<CustomerVisitRecord | null>(null);
+  /** Id of the record whose menu is open, for aria-expanded on its button. */
+  openMenuRecordId = signal<string | null>(null);
   rowMenuItems = computed<MenuItem[]>(() => {
     const record = this.rowMenuRecord();
     if (!record) return [];

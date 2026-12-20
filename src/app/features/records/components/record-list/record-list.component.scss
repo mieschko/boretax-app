@@ -269,7 +269,139 @@
   }
 }
 
+/* Phones: each row becomes a card. Client and actions on top, then date and amount,
+   then documents and description. The table keeps explicit ARIA roles in the HTML. */
 @media (max-width: 720px) {
+  .table-card {
+    overflow: visible;
+    border: 0;
+    background: transparent;
+  }
+
+  .table-scroll {
+    overflow: visible;
+  }
+
+  .records-table {
+    display: block;
+
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    tbody {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    tbody tr {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'client client'
+        'date payment'
+        'docs docs'
+        'done done';
+      column-gap: 0.75rem;
+      row-gap: 0.5rem;
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--surface-0);
+    }
+
+    tbody tr td {
+      display: block;
+      min-width: 0;
+      max-width: none;
+      padding: 0;
+      border: 0;
+      white-space: normal;
+    }
+
+    tbody tr:not(.skeleton-row):hover td {
+      background: transparent;
+    }
+
+    tbody tr td.client-cell {
+      grid-area: client;
+      padding-right: 2.75rem; /* room for the actions button */
+    }
+
+    /* Pinned to the top-right corner of the card. */
+    tbody tr td.actions-cell {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      width: auto;
+    }
+
+    tbody tr td.date-cell {
+      grid-area: date;
+      align-self: end;
+
+      .date,
+      .time {
+        display: inline;
+      }
+
+      .time::before {
+        content: ' · ';
+      }
+    }
+
+    tbody tr td.payment-cell {
+      grid-area: payment;
+      text-align: right;
+
+      .payment-amount {
+        display: inline;
+      }
+
+      .payment-method {
+        margin: 0 0 0 0.5rem;
+      }
+    }
+
+    tbody tr td.documents-cell {
+      grid-area: docs;
+    }
+
+    tbody tr td.what-done-cell {
+      grid-area: done;
+    }
+
+    tbody tr td.documents-cell,
+    tbody tr td.what-done-cell {
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+
+      &[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 0.375rem;
+        font-size: var(--text-xs);
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+      }
+    }
+  }
+
+  .state {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface-0);
+  }
+
   .records-page {
     padding: 1.25rem 1rem 4rem;
   }

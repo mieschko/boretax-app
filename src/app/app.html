@@ -2,8 +2,9 @@
 <main id="main-content">
   <router-outlet />
 </main>
-<!-- Loaded after start-up, so the toast and confirm dialog code stays out of the initial bundle. -->
+<!-- The toast loads at once, so no message sent during start-up is lost. -->
+<p-toast position="top-right" />
+<!-- The confirm dialog is needed only after a user action, so it loads after start-up. -->
 @defer (on idle) {
-  <p-toast position="top-right" />
   <p-confirmDialog [style]="{ width: 'min(28rem, calc(100vw - 2rem))' }" />
 }

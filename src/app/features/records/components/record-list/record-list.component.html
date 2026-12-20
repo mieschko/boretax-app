@@ -63,44 +63,44 @@
 
   <div class="table-card">
     <div class="table-scroll" tabindex="0" role="region" aria-labelledby="records-title">
-      <table class="records-table" [attr.aria-busy]="initialLoading()">
+      <table class="records-table" role="table" [attr.aria-busy]="initialLoading()">
         <caption class="sr-only">Rekordy obsługi klientów, od najnowszych</caption>
-        <thead>
-          <tr>
-            <th scope="col">Data</th>
-            <th scope="col">Klient / Firma</th>
-            <th scope="col">Dokumenty</th>
-            <th scope="col">Co zrobiono</th>
-            <th scope="col">Płatność</th>
-            <th scope="col" class="actions-header"><span class="sr-only">Akcje</span></th>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">Data</th>
+            <th scope="col" role="columnheader">Klient / Firma</th>
+            <th scope="col" role="columnheader">Dokumenty</th>
+            <th scope="col" role="columnheader">Co zrobiono</th>
+            <th scope="col" role="columnheader">Płatność</th>
+            <th scope="col" role="columnheader" class="actions-header"><span class="sr-only">Akcje</span></th>
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           @if (initialLoading() && !loadError()) {
             @for (row of skeletonRows; track row) {
               <tr class="skeleton-row" aria-hidden="true">
-                <td><span class="skeleton w-60"></span></td>
-                <td><span class="skeleton w-140"></span></td>
-                <td><span class="skeleton w-100"></span></td>
-                <td><span class="skeleton w-160"></span></td>
-                <td><span class="skeleton w-80"></span></td>
-                <td></td>
+                <td class="date-cell"><span class="skeleton w-60"></span></td>
+                <td class="client-cell"><span class="skeleton w-140"></span></td>
+                <td class="documents-cell"><span class="skeleton w-100"></span></td>
+                <td class="what-done-cell"><span class="skeleton w-160"></span></td>
+                <td class="payment-cell"><span class="skeleton w-80"></span></td>
+                <td class="actions-cell"></td>
               </tr>
             }
           } @else if (!loadError()) {
             @for (record of records(); track record.id) {
-              <tr>
-                <td class="date-cell tabular">
+              <tr role="row">
+                <td class="date-cell tabular" role="cell">
                   <span class="date">{{ record.date | date: 'yyyy-MM-dd' }}</span>
                   <span class="time">{{ record.date | date: 'HH:mm' }}</span>
                 </td>
-                <td class="client-cell">
+                <td class="client-cell" role="cell">
                   <span class="full-name">{{ record.firstName }} {{ record.lastName }}</span>
                   @if (record.company) {
                     <span class="company-name">{{ record.company }}</span>
                   }
                 </td>
-                <td class="documents-cell">
+                <td class="documents-cell" role="cell" data-label="Dokumenty">
                   @if (record.documents.length) {
                     <ul class="documents-tags" [attr.aria-label]="'Dokumenty: ' + record.documents.length">
                       @for (doc of record.documents; track doc) {
@@ -111,24 +111,25 @@
                     <span class="empty-value">Brak</span>
                   }
                 </td>
-                <td class="what-done-cell">
+                <td class="what-done-cell" role="cell" data-label="Co zrobiono">
                   @if (record.whatDone) {
                     <span class="truncate-text" [title]="record.whatDone">{{ record.whatDone }}</span>
                   } @else {
                     <span class="empty-value">Brak opisu</span>
                   }
                 </td>
-                <td class="payment-cell">
+                <td class="payment-cell" role="cell">
                   <span class="payment-amount tabular">{{
                     record.payment.amount | currency: record.payment.currency : 'symbol' : '1.2-2'
                   }}</span>
                   <span class="payment-method">{{ record.payment.method }}</span>
                 </td>
-                <td class="actions-cell">
+                <td class="actions-cell" role="cell">
                   <button
                     type="button"
                     class="btn-icon"
                     aria-haspopup="menu"
+                    [attr.aria-expanded]="openMenuRecordId() === record.id"
                     [attr.aria-label]="'Akcje dla rekordu: ' + record.firstName + ' ' + record.lastName"
                     (click)="openRowMenu($event, record)">
                     <i class="pi pi-ellipsis-v" aria-hidden="true"></i>
@@ -175,7 +176,13 @@
   }
 </section>
 
-<p-menu #rowMenu [model]="rowMenuItems()" [popup]="true" appendTo="body" />
+<p-menu
+  #rowMenu
+  [model]="rowMenuItems()"
+  [popup]="true"
+  appendTo="body"
+  (onShow)="openMenuRecordId.set(rowMenuRecord()?.id ?? null)"
+  (onHide)="openMenuRecordId.set(null)" />
 
 @if (isFormOpen()) {
   <app-record-form

@@ -23,14 +23,11 @@
     "@primeng/themes": "^21.0.4",
     "angular-cli-ghpages": "^3.0.2",
     "dayjs": "^1.11.20",
-    "i": "^0.3.7",
     "lodash": "^4.18.1",
-    "npm": "^11.12.1",
     "primeicons": "^8.1.0",
     "primeng": "^21.1.5",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
-    "xlsx": "^0.18.5",
     "xlsx-js-style": "^1.2.0"
   },
   "devDependencies": {
