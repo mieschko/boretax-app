@@ -25,6 +25,25 @@ export class LoginComponent {
     return control.touched && control.invalid;
   }
 
+  onGoogleLogin() {
+    if (this.loading()) return;
+    this.loading.set(true);
+    this.errorMessage.set('');
+
+    this.loginService.loginWithGoogle().subscribe({
+      next: () => {
+        this.loading.set(false);
+        this.router.navigate(['/']).catch(console.error);
+      },
+      error: (err: { code?: string }) => {
+        this.loading.set(false);
+        // Closing the Google window is the user's choice, not an error.
+        if (err?.code === 'auth/popup-closed-by-user' || err?.code === 'auth/cancelled-popup-request') return;
+        this.errorMessage.set(authErrorMessage(err?.code, 'login'));
+      },
+    });
+  }
+
   onSubmit() {
     if (this.form.invalid) {
       // Show the field errors instead of a silently disabled button.

@@ -15,6 +15,14 @@ export function authErrorMessage(
       return 'Sesja wygasła. Zaloguj się ponownie i spróbuj jeszcze raz.';
     case 'auth/user-not-found':
       return 'Niepoprawny email lub hasło. Sprawdź dane i spróbuj ponownie.';
+    case 'app/no-access':
+      return 'Nie masz dostępu do aplikacji. Poproś administratora o dodanie konta.';
+    case 'auth/popup-blocked':
+      return 'Przeglądarka zablokowała okno logowania Google. Zezwól na wyskakujące okna i spróbuj ponownie.';
+    case 'auth/account-exists-with-different-credential':
+      return 'Konto z tym adresem już istnieje. Zaloguj się emailem i hasłem.';
+    case 'auth/operation-not-allowed':
+      return 'Logowanie przez Google jest wyłączone. Skontaktuj się z administratorem.';
     case 'auth/invalid-email':
       return 'Adres email ma niepoprawny format.';
     case 'auth/user-disabled':

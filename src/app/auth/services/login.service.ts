@@ -2,8 +2,13 @@ import { inject, Injectable } from '@angular/core';
 import {
   Auth,
   createUserWithEmailAndPassword,
+  deleteUser,
   EmailAuthProvider,
+  getAdditionalUserInfo,
   getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  UserCredential,
   sendPasswordResetEmail,
   reauthenticateWithCredential,
   updatePassword,
@@ -11,13 +16,17 @@ import {
   signOut,
   user,
 } from '@angular/fire/auth';
-import { doc, docData, Firestore, setDoc } from '@angular/fire/firestore';
+import { doc, docData, Firestore, getDoc, setDoc } from '@angular/fire/firestore';
 import { catchError, finalize, from, map, Observable, of, switchMap, tap, throwError } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { deleteApp, initializeApp } from '@angular/fire/app';
 import { firebaseConfig } from '../../../config/firebase.config';
 import { AppUser, UserRole } from '../../model/auth.model';
 import { hideAccountState } from '../utils/hide-account-state';
+import { ALLOWED_GOOGLE_DOMAINS, checkAccess } from '../utils/access';
+
+/** Error code when a signed-in user is not allowed to use the app. */
+export const NO_ACCESS_CODE = 'app/no-access';
 
 
 
@@ -34,7 +43,14 @@ export class LoginService {
       if (!firebaseUser) return of(null);
 
       const userRef = doc(this.firestore, `users/${firebaseUser.uid}`);
-      return docData(userRef) as Observable<AppUser | null>;
+      return (docData(userRef) as Observable<AppUser | undefined>).pipe(
+        // No profile means the admin did not add this person (or removed them): sign out.
+        catchError(() => of(undefined)),
+        tap((profile) => {
+          if (!profile) signOut(this.auth).catch(console.error);
+        }),
+        map((profile) => profile ?? null),
+      );
     }),
   );
 
@@ -60,8 +76,49 @@ export class LoginService {
     );
   }
 
-  login(email: string, password: string): Observable<any> {
-    return from(signInWithEmailAndPassword(this.auth, email, password));
+  login(email: string, password: string): Observable<void> {
+    return from(signInWithEmailAndPassword(this.auth, email, password)).pipe(
+      switchMap((credential) => this.ensureAccess(credential, 'password')),
+    );
+  }
+
+  /** Signs in with a Google account. Only people the admin added, from an allowed domain, get in. */
+  loginWithGoogle(): Observable<void> {
+    const provider = new GoogleAuthProvider();
+    // Shows only company accounts in the Google window. This is for comfort; checkAccess and the rules enforce it.
+    provider.setCustomParameters({ hd: ALLOWED_GOOGLE_DOMAINS[0], prompt: 'select_account' });
+    return from(signInWithPopup(this.auth, provider)).pipe(
+      switchMap((credential) => this.ensureAccess(credential, 'google.com')),
+    );
+  }
+
+  /**
+   * Checks access after a sign-in. On denial it deletes an account that this sign-in just made,
+   * signs out, and fails with NO_ACCESS_CODE.
+   */
+  private ensureAccess(credential: UserCredential, signInProvider: string): Observable<void> {
+    const { user: firebaseUser } = credential;
+    return from(getDoc(doc(this.firestore, 'users', firebaseUser.uid))).pipe(
+      map((snapshot) => snapshot.exists()),
+      // The rules refuse to read a profile for a person with no access.
+      catchError((err) => (err?.code === 'permission-denied' ? of(false) : this.signOutAndFail(err))),
+      switchMap((hasProfile) => {
+        const access = checkAccess(
+          { email: firebaseUser.email, emailVerified: firebaseUser.emailVerified, signInProvider },
+          hasProfile,
+        );
+        if (access === 'ok') return of(undefined);
+
+        const removeNewAccount = getAdditionalUserInfo(credential)?.isNewUser
+          ? deleteUser(firebaseUser).catch((err) => console.error('Error deleting denied user', err))
+          : Promise.resolve();
+        return from(removeNewAccount).pipe(switchMap(() => this.signOutAndFail({ code: NO_ACCESS_CODE })));
+      }),
+    );
+  }
+
+  private signOutAndFail(err: unknown): Observable<never> {
+    return from(signOut(this.auth).catch(console.error)).pipe(switchMap(() => throwError(() => err)));
   }
 
   addUser(
