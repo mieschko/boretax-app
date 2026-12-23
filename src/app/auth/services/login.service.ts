@@ -2,8 +2,11 @@ import { inject, Injectable } from '@angular/core';
 import {
   Auth,
   createUserWithEmailAndPassword,
+  EmailAuthProvider,
   getAuth,
   sendPasswordResetEmail,
+  reauthenticateWithCredential,
+  updatePassword,
   signInWithEmailAndPassword,
   signOut,
   user,
@@ -36,6 +39,9 @@ export class LoginService {
   );
 
   user = toSignal(this.user$);
+
+  /** True when a user is logged in. The first value comes after Firebase reads the saved session. */
+  loggedIn$: Observable<boolean> = user(this.auth).pipe(map((firebaseUser) => !!firebaseUser));
   
   
 
@@ -119,6 +125,18 @@ export class LoginService {
   sendPasswordReset(email: string): Observable<void> {
     this.auth.languageCode = 'pl';
     return from(sendPasswordResetEmail(this.auth, email)).pipe(hideAccountState(), map(() => undefined));
+  }
+
+  /** Confirms the current password, then sets the new password. The user stays logged in. */
+  changePassword(currentPassword: string, newPassword: string): Observable<void> {
+    const firebaseUser = this.auth.currentUser;
+    if (!firebaseUser?.email) {
+      return throwError(() => ({ code: 'auth/no-current-user' }));
+    }
+    const credential = EmailAuthProvider.credential(firebaseUser.email, currentPassword);
+    return from(reauthenticateWithCredential(firebaseUser, credential)).pipe(
+      switchMap(() => from(updatePassword(firebaseUser, newPassword))),
+    );
   }
 
   logout(): Observable<void> {
