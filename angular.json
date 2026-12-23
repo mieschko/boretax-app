@@ -74,7 +74,9 @@
         "deploy": {
           "builder": "angular-cli-ghpages:deploy",
           "options": {
-            "dir": "dist/boretax-app/browser"
+            "dir": "dist/boretax-app/browser",
+            "baseHref": "/",
+            "cname": "app.boretax.com"
           }
         }
       }
