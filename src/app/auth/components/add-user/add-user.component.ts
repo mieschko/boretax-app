@@ -52,7 +52,8 @@ export class AddUserComponent {
           summary: 'Dodano użytkownika',
           detail: `${firstName} ${lastName} (${email}) może się teraz zalogować.`,
         });
-        this.form.reset({ role: 'readonly' });
+        // The toast is in the app root, so it stays visible after the navigation.
+        this.router.navigate(['/']).catch(console.error);
       },
       error: (err) => {
         this.loading.set(false);
