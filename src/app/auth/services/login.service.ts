@@ -7,17 +7,18 @@ import {
   sendPasswordResetEmail,
   reauthenticateWithCredential,
   updatePassword,
-  signInWithEmailAndPassword,
   signOut,
   user,
 } from '@angular/fire/auth';
-import { doc, docData, Firestore, setDoc } from '@angular/fire/firestore';
-import { catchError, finalize, from, map, Observable, of, switchMap, tap, throwError } from 'rxjs';
+import { doc, docSnapshots, Firestore, setDoc } from '@angular/fire/firestore';
+import { catchError, filter, finalize, from, map, Observable, of, shareReplay, switchMap, tap, throwError } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { deleteApp, initializeApp } from '@angular/fire/app';
 import { firebaseConfig } from '../../../config/firebase.config';
 import { AppUser, UserRole } from '../../model/auth.model';
 import { hideAccountState } from '../utils/hide-account-state';
+import { profileState } from '../utils/profile-state';
+
 
 
 
@@ -34,8 +35,23 @@ export class LoginService {
       if (!firebaseUser) return of(null);
 
       const userRef = doc(this.firestore, `users/${firebaseUser.uid}`);
-      return docData(userRef) as Observable<AppUser | null>;
+      return docSnapshots(userRef).pipe(
+        map((snapshot) => ({
+          snapshot,
+          state: profileState({ exists: snapshot.exists(), fromCache: snapshot.metadata.fromCache }),
+        })),
+        filter(({ state }) => state !== 'wait'),
+        map(({ snapshot, state }) => (state === 'profile' ? (snapshot.data() as AppUser) : null)),
+        catchError((err) => of(err?.code === 'permission-denied' ? null : undefined)),
+        // The server says there is no profile: the admin did not add this person, or removed them.
+        tap((profile) => {
+          if (profile === null) signOut(this.auth).catch(console.error);
+        }),
+        map((profile) => profile ?? null),
+      );
     }),
+    // One Firestore listener and one sign-out for all subscribers.
+    shareReplay({ bufferSize: 1, refCount: true }),
   );
 
   user = toSignal(this.user$);
@@ -58,10 +74,6 @@ export class LoginService {
         return of(user.role || 'readonly');
       }),
     );
-  }
-
-  login(email: string, password: string): Observable<any> {
-    return from(signInWithEmailAndPassword(this.auth, email, password));
   }
 
   addUser(

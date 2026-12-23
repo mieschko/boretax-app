@@ -1,0 +1,50 @@
+rules_version = '2';
+
+// Publish these rules in Firebase Console → Firestore Database → Rules.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function profilePath() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+
+    function hasProfile() {
+      return signedIn() && exists(profilePath());
+    }
+
+    // Keep the same as ALLOWED_GOOGLE_DOMAINS in src/app/auth/utils/access.ts.
+    function isAllowedGoogleUser() {
+      return request.auth.token.firebase.sign_in_provider != 'google.com'
+        || (request.auth.token.email_verified == true
+            && request.auth.token.email.lower().matches('.*@boretax[.]com$'));
+    }
+
+    // A member is a person the admin added (users/{uid} exists).
+    function isMember() {
+      return hasProfile() && isAllowedGoogleUser();
+    }
+
+    // One billed read: get() of a missing document gives null, so no exists() is needed.
+    function isAdmin() {
+      return signedIn() && isAllowedGoogleUser()
+        && get(profilePath()).data.role == 'admin';
+    }
+
+    match /users/{uid} {
+      // Each person reads the own profile; the app needs it to check access.
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    match /customer_visit_records/{recordId} {
+      allow read, create, update: if isMember();
+      allow delete: if isAdmin();
+    }
+
+    // All other paths are closed.
+  }
+}
