@@ -19,6 +19,8 @@ export class LoginComponent {
 
   form = new LoginForm();
   loading = signal(false);
+  /** True while the Google window is open. Firebase reports a closed window only after about 10 s, so it must not block the password form. */
+  googlePending = signal(false);
   errorMessage = signal('');
 
   showError(control: AbstractControl): boolean {
@@ -26,17 +28,17 @@ export class LoginComponent {
   }
 
   onGoogleLogin() {
-    if (this.loading()) return;
-    this.loading.set(true);
+    if (this.googlePending()) return;
+    this.googlePending.set(true);
     this.errorMessage.set('');
 
     this.signInService.loginWithGoogle().subscribe({
       next: () => {
-        this.loading.set(false);
+        this.googlePending.set(false);
         this.router.navigate(['/']).catch(console.error);
       },
       error: (err: { code?: string }) => {
-        this.loading.set(false);
+        this.googlePending.set(false);
         // Closing the Google window is the user's choice, not an error.
         if (err?.code === 'auth/popup-closed-by-user' || err?.code === 'auth/cancelled-popup-request') return;
         this.errorMessage.set(authErrorMessage(err?.code, 'login'));
