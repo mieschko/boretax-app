@@ -1,10 +1,18 @@
 /**
  * Maps Firebase Auth error codes to Polish messages that say what failed and what to do next.
  */
-export function authErrorMessage(code: string | undefined, context: 'login' | 'add-user' | 'reset'): string {
+export function authErrorMessage(
+  code: string | undefined,
+  context: 'login' | 'add-user' | 'reset' | 'change-password',
+): string {
   switch (code) {
     case 'auth/invalid-credential':
     case 'auth/wrong-password':
+      if (context === 'change-password') return 'Obecne hasło jest niepoprawne.';
+      return 'Niepoprawny email lub hasło. Sprawdź dane i spróbuj ponownie.';
+    case 'auth/no-current-user':
+    case 'auth/requires-recent-login':
+      return 'Sesja wygasła. Zaloguj się ponownie i spróbuj jeszcze raz.';
     case 'auth/user-not-found':
       return 'Niepoprawny email lub hasło. Sprawdź dane i spróbuj ponownie.';
     case 'auth/invalid-email':
@@ -27,6 +35,7 @@ export function authErrorMessage(code: string | undefined, context: 'login' | 'a
     default:
       if (context === 'login') return 'Nie udało się zalogować. Spróbuj ponownie za chwilę.';
       if (context === 'reset') return 'Nie udało się wysłać linku. Spróbuj ponownie za chwilę.';
+      if (context === 'change-password') return 'Nie udało się zmienić hasła. Spróbuj ponownie za chwilę.';
       return 'Nie udało się dodać użytkownika. Spróbuj ponownie za chwilę.';
   }
 }

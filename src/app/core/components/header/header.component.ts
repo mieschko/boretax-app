@@ -33,6 +33,12 @@ export class HeaderComponent {
     }
 
     items.push({
+      label: 'Zmień hasło',
+      icon: 'pi pi-key',
+      command: () => this.router.navigate(['/change-password']),
+    });
+
+    items.push({
       label: 'Wyloguj',
       icon: 'pi pi-sign-out',
       command: () => this.logout(),
