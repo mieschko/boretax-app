@@ -26,7 +26,13 @@
     </div>
 
     <div class="field">
-      <label class="field-label" for="password">Hasło</label>
+      <div class="label-row">
+        <label class="field-label" for="password">Hasło</label>
+        <a
+          routerLink="/forgot-password"
+          [queryParams]="form.emailControl.valid ? { email: form.emailControl.value } : {}"
+          class="forgot-link">Nie pamiętasz hasła?</a>
+      </div>
       <input
         id="password"
         class="input"

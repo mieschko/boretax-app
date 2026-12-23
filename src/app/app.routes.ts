@@ -11,6 +11,11 @@ export const routes: Routes = [
     loadComponent: () => import('./auth/components/login/login.component').then(m => m.LoginComponent)
   },
   {
+    path: 'forgot-password',
+    loadComponent: () =>
+      import('./auth/components/forgot-password/forgot-password.component').then(m => m.ForgotPasswordComponent)
+  },
+  {
     path: 'add-user',
     canActivate: [adminGuard],
     loadComponent: () => import('./auth/components/add-user/add-user.component').then(m => m.AddUserComponent)
