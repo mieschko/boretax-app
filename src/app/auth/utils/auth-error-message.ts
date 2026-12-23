@@ -12,6 +12,7 @@ export function authErrorMessage(code: string | undefined, context: 'login' | 'a
     case 'auth/user-disabled':
       return 'To konto jest zablokowane. Skontaktuj się z administratorem.';
     case 'auth/too-many-requests':
+      if (context === 'reset') return 'Wysłano za dużo próśb o link. Odczekaj kilka minut i spróbuj ponownie.';
       return 'Za dużo nieudanych prób. Odczekaj kilka minut i spróbuj ponownie.';
     case 'auth/network-request-failed':
       return 'Brak połączenia z internetem. Sprawdź połączenie i spróbuj ponownie.';

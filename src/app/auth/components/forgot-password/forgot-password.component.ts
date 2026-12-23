@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, ElementRef, inject, Injector, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { LoginService } from '../../services/login.service';
@@ -15,6 +15,8 @@ import { authErrorMessage } from '../../utils/auth-error-message';
 export class ForgotPasswordComponent {
   private loginService = inject(LoginService);
   private route = inject(ActivatedRoute);
+  private host = inject(ElementRef<HTMLElement>);
+  private injector = inject(Injector);
 
   form = new FormGroup({
     email: new FormControl(this.route.snapshot.queryParamMap.get('email') ?? '', {
@@ -64,5 +66,14 @@ export class ForgotPasswordComponent {
   /** Shows the form again, so the user can send the link to another address. */
   resetForm() {
     this.sentTo.set(null);
+    // The clicked button is gone, so move focus to the field and select the old address.
+    afterNextRender(
+      () => {
+        const input = this.host.nativeElement.querySelector('#reset-email') as HTMLInputElement | null;
+        input?.focus();
+        input?.select();
+      },
+      { injector: this.injector },
+    );
   }
 }

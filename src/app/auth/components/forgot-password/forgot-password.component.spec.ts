@@ -58,3 +58,28 @@ describe('ForgotPasswordComponent', () => {
     expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain('Brak połączenia z internetem');
   });
 });
+
+describe('ForgotPasswordComponent extra', () => {
+  it('focuses and selects the email field after "Wyślij na inny adres"', async () => {
+    const { component, fixture } = setup();
+    document.body.appendChild(fixture.nativeElement);
+    component.form.setValue({ email: 'a@b.pl' });
+    component.onSubmit();
+    fixture.detectChanges();
+    (fixture.nativeElement.querySelector('.actions button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const input = fixture.nativeElement.querySelector('#reset-email') as HTMLInputElement;
+    expect(document.activeElement).toBe(input);
+    fixture.nativeElement.remove();
+  });
+});
+
+describe('authErrorMessage reset context', () => {
+  it('does not say "nieudanych prób" for too-many-requests', async () => {
+    const { authErrorMessage } = await import('../../utils/auth-error-message');
+    const msg = authErrorMessage('auth/too-many-requests', 'reset');
+    expect(msg).not.toContain('nieudanych');
+    expect(msg).toContain('Odczekaj kilka minut');
+  });
+});

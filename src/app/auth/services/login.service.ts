@@ -14,6 +14,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { deleteApp, initializeApp } from '@angular/fire/app';
 import { firebaseConfig } from '../../../config/firebase.config';
 import { AppUser, UserRole } from '../../model/auth.model';
+import { hideAccountState } from '../utils/hide-account-state';
 
 
 
@@ -113,13 +114,11 @@ export class LoginService {
 
   /**
    * Sends a password reset email in Polish.
-   * 'auth/user-not-found' counts as success, so the caller cannot tell if an account exists.
+   * Errors that show the account state count as success, so the caller cannot tell if an account exists.
    */
   sendPasswordReset(email: string): Observable<void> {
     this.auth.languageCode = 'pl';
-    return from(sendPasswordResetEmail(this.auth, email)).pipe(
-      catchError((err) => (err?.code === 'auth/user-not-found' ? of(undefined) : throwError(() => err))),
-    );
+    return from(sendPasswordResetEmail(this.auth, email)).pipe(hideAccountState(), map(() => undefined));
   }
 
   logout(): Observable<void> {
