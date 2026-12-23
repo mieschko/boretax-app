@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { AbstractControl, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { LoginService } from '../../services/login.service';
+import { SignInService } from '../../services/sign-in.service';
 import { LoginForm } from '../../forms/login.form';
 import { authErrorMessage } from '../../utils/auth-error-message';
 
@@ -14,7 +14,7 @@ import { authErrorMessage } from '../../utils/auth-error-message';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoginComponent {
-  private loginService = inject(LoginService);
+  private signInService = inject(SignInService);
   private router = inject(Router);
 
   form = new LoginForm();
@@ -30,7 +30,7 @@ export class LoginComponent {
     this.loading.set(true);
     this.errorMessage.set('');
 
-    this.loginService.loginWithGoogle().subscribe({
+    this.signInService.loginWithGoogle().subscribe({
       next: () => {
         this.loading.set(false);
         this.router.navigate(['/']).catch(console.error);
@@ -55,7 +55,7 @@ export class LoginComponent {
     this.errorMessage.set('');
     const { email, password } = this.form.value;
 
-    this.loginService.login(email, password).subscribe({
+    this.signInService.login(email, password).subscribe({
       next: () => {
         this.loading.set(false);
         this.router.navigate(['/']).catch(console.error);

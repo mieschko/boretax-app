@@ -3,13 +3,16 @@ import { provideRouter, Router } from '@angular/router';
 import { Observable, of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { LoginComponent } from './login.component';
-import { LoginService } from '../../services/login.service';
+import { SignInService } from '../../services/sign-in.service';
 
 function setup(googleResult: Observable<void> = of(undefined)) {
   const loginWithGoogle = vi.fn().mockReturnValue(googleResult);
   TestBed.configureTestingModule({
     imports: [LoginComponent],
-    providers: [provideRouter([]), { provide: LoginService, useValue: { loginWithGoogle, login: vi.fn() } }],
+    providers: [
+      provideRouter([]),
+      { provide: SignInService, useValue: { login: vi.fn(), loginWithGoogle } },
+    ],
   });
   const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
   const fixture = TestBed.createComponent(LoginComponent);
