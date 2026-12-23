@@ -15,3 +15,15 @@ form {
 .btn-block {
   margin-top: 0.25rem;
 }
+
+.label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.forgot-link {
+  color: var(--primary);
+  font-size: var(--text-sm);
+}
