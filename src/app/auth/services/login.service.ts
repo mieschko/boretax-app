@@ -3,6 +3,7 @@ import {
   Auth,
   createUserWithEmailAndPassword,
   getAuth,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
   user,
@@ -107,6 +108,17 @@ export class LoginService {
           console.error('Error deleting secondary Firebase app', err);
         });
       }),
+    );
+  }
+
+  /**
+   * Sends a password reset email in Polish.
+   * 'auth/user-not-found' counts as success, so the caller cannot tell if an account exists.
+   */
+  sendPasswordReset(email: string): Observable<void> {
+    this.auth.languageCode = 'pl';
+    return from(sendPasswordResetEmail(this.auth, email)).pipe(
+      catchError((err) => (err?.code === 'auth/user-not-found' ? of(undefined) : throwError(() => err))),
     );
   }
 

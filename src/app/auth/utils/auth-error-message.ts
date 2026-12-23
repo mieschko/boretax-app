@@ -1,7 +1,7 @@
 /**
  * Maps Firebase Auth error codes to Polish messages that say what failed and what to do next.
  */
-export function authErrorMessage(code: string | undefined, context: 'login' | 'add-user'): string {
+export function authErrorMessage(code: string | undefined, context: 'login' | 'add-user' | 'reset'): string {
   switch (code) {
     case 'auth/invalid-credential':
     case 'auth/wrong-password':
@@ -21,9 +21,11 @@ export function authErrorMessage(code: string | undefined, context: 'login' | 'a
       return 'Hasło jest za słabe. Użyj co najmniej 6 znaków.';
     case 'permission-denied':
       return 'Nie masz uprawnień do tej operacji.';
+    case 'auth/missing-email':
+      return 'Podaj adres email.';
     default:
-      return context === 'login'
-        ? 'Nie udało się zalogować. Spróbuj ponownie za chwilę.'
-        : 'Nie udało się dodać użytkownika. Spróbuj ponownie za chwilę.';
+      if (context === 'login') return 'Nie udało się zalogować. Spróbuj ponownie za chwilę.';
+      if (context === 'reset') return 'Nie udało się wysłać linku. Spróbuj ponownie za chwilę.';
+      return 'Nie udało się dodać użytkownika. Spróbuj ponownie za chwilę.';
   }
 }
